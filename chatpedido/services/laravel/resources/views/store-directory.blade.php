@@ -123,12 +123,12 @@
             </p>
             <div class="grid" data-total="{{ $stores->total() }}">
                 @foreach ($stores as $store)
-                    @php($branch = $store->branches->sole())
+                    @php
+                        $branch = $store->branches->sole();
+                        $coverSrc = $store->coverImageUrl() ?? $store->logoUrl() ?? asset('store-placeholder.svg');
+                        $isLogoCover = $store->logoUrl() && $coverSrc === $store->logoUrl();
+                    @endphp
                     <a class="card" href="{{ route('public.catalog.show', ['companySlug' => $store->slug, 'branchUuid' => $branch->uuid]) }}" aria-label="Ver catálogo de {{ $store->name }}, {{ $branch->name }}">
-                        @php
-                            $coverSrc = $store->coverImageUrl() ?? $store->logoUrl() ?? asset('store-placeholder.svg');
-                            $isLogoCover = $store->logoUrl() && $coverSrc === $store->logoUrl();
-                        @endphp
                         <div class="card-photo {{ $isLogoCover ? 'card-photo--logo' : '' }}">
                             @if ($isLogoCover)
                                 <img class="card-photo-bg" src="{{ $coverSrc }}" alt="" aria-hidden="true" loading="lazy" decoding="async">

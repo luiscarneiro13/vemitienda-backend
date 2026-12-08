@@ -60,13 +60,23 @@ export default (payload, placeholder) => ({
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     const id = parseInt(entry.target.id.replace('cat-', ''), 10);
-                    if (id) {
+                    if (id && this.activeCategory !== id) {
                         this.activeCategory = id;
+                        this.ensureActiveChipVisible(id);
                     }
                 }
             });
         }, { rootMargin: '-100px 0px -60% 0px' });
         document.querySelectorAll('.cat-section').forEach((el) => observer.observe(el));
+    },
+
+    ensureActiveChipVisible(id) {
+        if (typeof document === 'undefined' || !id) return;
+        const nav = document.querySelector('.cat-chips-wrap');
+        const chip = nav?.querySelector(`[data-cat-chip="${id}"]`);
+        if (!nav || !chip) return;
+        const targetLeft = chip.offsetLeft - (nav.clientWidth / 2) + (chip.clientWidth / 2);
+        nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     },
 
     get activeCategoryName() {
@@ -76,6 +86,7 @@ export default (payload, placeholder) => ({
     scrollToCategory(id) {
         this.activeCategory = id;
         this.categoryDropdownOpen = false;
+        this.ensureActiveChipVisible(id);
         document.getElementById('cat-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
 

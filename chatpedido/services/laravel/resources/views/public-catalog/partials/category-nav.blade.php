@@ -3,6 +3,7 @@
     <template x-for="category in payload.categories" :key="category.id">
         <button type="button"
                 class="cat-chip"
+                :data-cat-chip="category.id"
                 x-show="hasCategoryVisible(category)"
                 :class="{ active: activeCategory === category.id }"
                 :aria-current="activeCategory === category.id ? 'true' : null"
