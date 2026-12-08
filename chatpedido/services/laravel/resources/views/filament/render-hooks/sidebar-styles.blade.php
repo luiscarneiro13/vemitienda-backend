@@ -348,4 +348,16 @@
         font-size: 0.78rem !important;
         line-height: 1.25rem !important;
     }
+
+    .fi-modal-content:has(.cp-quote-json-modal) {
+        width: 100% !important;
+        align-items: stretch !important;
+    }
+
+    .cp-quote-json-modal,
+    .cp-quote-json-modal textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
 </style>

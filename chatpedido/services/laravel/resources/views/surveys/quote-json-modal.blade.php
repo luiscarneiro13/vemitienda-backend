@@ -22,6 +22,7 @@
             } catch (e) {}
         }
     }"
+    class="cp-quote-json-modal"
     style="width: 100%; display: flex; flex-direction: column; gap: 12px;"
 >
     <div style="width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
