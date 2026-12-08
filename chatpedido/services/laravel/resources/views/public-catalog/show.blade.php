@@ -50,12 +50,24 @@
                     </div>
                 </div>
 
-                <!-- Quick Action WhatsApp Top Bar -->
-                <a class="store-head-wa" :href="'https://wa.me/' + payload.branch.whatsapp" target="_blank" rel="noopener" title="Contactar por WhatsApp">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.541 1.936.82 2.791.82 3.181 0 5.767-2.587 5.768-5.766.001-3.182-2.585-5.806-5.768-5.806zm8.887 5.767c0 4.909-3.991 8.899-8.887 8.899-1.545 0-2.996-.398-4.269-1.096l-5.762 1.508 1.536-5.617c-.777-1.319-1.226-2.859-1.226-4.502 0-4.908 3.992-8.899 8.888-8.899 4.896 0 8.887 3.991 8.887 8.899z"></path>
-                    </svg>
-                </a>
+                <!-- Quick Actions Top Bar -->
+                <div class="store-head-actions">
+                    <button type="button" class="store-head-pay" x-show="paymentMethods.length > 0" x-cloak
+                            @click="paymentsModalOpen = true" aria-label="Ver métodos de pago">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                            <line x1="2" y1="10" x2="22" y2="10"></line>
+                        </svg>
+                        <span>Pagos</span>
+                    </button>
+
+                    <!-- Quick Action WhatsApp Top Bar -->
+                    <a class="store-head-wa" :href="'https://wa.me/' + payload.branch.whatsapp" target="_blank" rel="noopener" title="Contactar por WhatsApp" aria-label="Contactar por WhatsApp">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.669-.699c.969.541 1.936.82 2.791.82 3.181 0 5.767-2.587 5.768-5.766.001-3.182-2.585-5.806-5.768-5.806zm8.887 5.767c0 4.909-3.991 8.899-8.887 8.899-1.545 0-2.996-.398-4.269-1.096l-5.762 1.508 1.536-5.617c-.777-1.319-1.226-2.859-1.226-4.502 0-4.908 3.992-8.899 8.888-8.899 4.896 0 8.887 3.991 8.887 8.899z"></path>
+                        </svg>
+                    </a>
+                </div>
             </div>
 
             {{-- Banner Promocional --}}
@@ -225,10 +237,110 @@
 
             <div class="totalrow"><span>Total estimado</span><span x-text="money(totalCents)"></span></div>
 
+            {{-- Métodos de pago (opcional) --}}
+            <div x-show="paymentMethods.length > 0" class="pay-section">
+                <p class="pay-section-title">Método de pago (opcional)</p>
+                <div class="pay-chips" role="group" aria-label="Métodos de pago">
+                    <template x-for="pm in paymentMethods" :key="pm.id">
+                        <button type="button" class="pay-chip"
+                                :class="{ active: selectedPaymentId === pm.id }"
+                                :aria-pressed="selectedPaymentId === pm.id"
+                                @click="selectPayment(pm.id)">
+                            <span x-text="pm.label"></span>
+                            <span x-show="pm.currency" class="pay-currency" x-text="pm.currency"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <template x-if="selectedPayment !== null">
+                    <div class="pay-card">
+                        <div class="pay-card-head">
+                            <span class="pay-card-type" x-text="selectedPayment.type_label || selectedPayment.label"></span>
+                            <span x-show="selectedPayment.currency" class="pay-currency" x-text="selectedPayment.currency"></span>
+                        </div>
+
+                        <div x-show="selectedPayment.fields && selectedPayment.fields.length > 0" class="pay-fields">
+                            <template x-for="(field, idx) in selectedPayment.fields" :key="selectedPayment.id + '-' + idx">
+                                <div class="pay-field">
+                                    <div class="pay-field-info">
+                                        <span class="pay-field-lbl" x-text="field.label"></span>
+                                        <span class="pay-field-val" x-text="field.value"></span>
+                                    </div>
+                                    <button x-show="field.copyable !== false" type="button" class="pay-copy-btn"
+                                            :class="{ copied: copiedKey === 'cart-' + selectedPayment.id + '-' + idx }"
+                                            @click="copyText(field.value, 'cart-' + selectedPayment.id + '-' + idx)"
+                                            x-text="copiedKey === 'cart-' + selectedPayment.id + '-' + idx ? '✓ Copiado' : 'Copiar'">
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <button x-show="selectedPayment.copy_all_text" type="button" class="pay-copy-all"
+                                :class="{ copied: copiedKey === 'cart-all-' + selectedPayment.id }"
+                                @click="copyText(selectedPayment.copy_all_text, 'cart-all-' + selectedPayment.id)"
+                                x-text="copiedKey === 'cart-all-' + selectedPayment.id ? '✓ Datos copiados' : 'Copiar todos los datos'">
+                        </button>
+
+                        <p x-show="selectedPayment.instructions" class="pay-instructions" x-text="selectedPayment.instructions"></p>
+                    </div>
+                </template>
+            </div>
+
             <button type="button" class="wa-send" @click="send()">Enviar pedido por WhatsApp</button>
             <p x-show="sent" class="sent-note">¿Ya lo enviaste? Puedes vaciar el pedido cuando quieras.</p>
             <button type="button" class="clearbtn" @click="clearCart()">Vaciar pedido</button>
             <div x-show="sent" class="msg-preview" x-text="buildMessage()"></div>
+        </div>
+    </div>
+
+    {{-- Modal / Bottom Sheet de Datos de Pago --}}
+    <div x-show="paymentsModalOpen" class="paymodal" role="dialog" aria-modal="true" aria-labelledby="payments-modal-title"
+         x-transition.opacity @click.self="paymentsModalOpen = false" @keydown.escape.window="paymentsModalOpen = false">
+        <div class="paybox">
+            <h2 id="payments-modal-title">
+                <span>Datos de pago</span>
+                <button type="button" @click="paymentsModalOpen = false" aria-label="Cerrar">&times;</button>
+            </h2>
+
+            <p x-show="paymentMethods.length === 0" class="empty-cart">Esta tienda aún no tiene métodos de pago registrados.</p>
+
+            <div x-show="paymentMethods.length > 0" class="paybox-list">
+                <template x-for="pm in paymentMethods" :key="pm.id">
+                    <div class="pay-card">
+                        <div class="pay-card-head">
+                            <div class="pay-card-titles">
+                                <h3 class="pay-card-title" x-text="pm.label"></h3>
+                                <span x-show="pm.type_label && pm.type_label !== pm.label" class="pay-card-type" x-text="pm.type_label"></span>
+                            </div>
+                            <span x-show="pm.currency" class="pay-currency" x-text="pm.currency"></span>
+                        </div>
+
+                        <div x-show="pm.fields && pm.fields.length > 0" class="pay-fields">
+                            <template x-for="(field, idx) in pm.fields" :key="pm.id + '-' + idx">
+                                <div class="pay-field">
+                                    <div class="pay-field-info">
+                                        <span class="pay-field-lbl" x-text="field.label"></span>
+                                        <span class="pay-field-val" x-text="field.value"></span>
+                                    </div>
+                                    <button x-show="field.copyable !== false" type="button" class="pay-copy-btn"
+                                            :class="{ copied: copiedKey === 'modal-' + pm.id + '-' + idx }"
+                                            @click="copyText(field.value, 'modal-' + pm.id + '-' + idx)"
+                                            x-text="copiedKey === 'modal-' + pm.id + '-' + idx ? '✓ Copiado' : 'Copiar'">
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <button x-show="pm.copy_all_text" type="button" class="pay-copy-all"
+                                :class="{ copied: copiedKey === 'modal-all-' + pm.id }"
+                                @click="copyText(pm.copy_all_text, 'modal-all-' + pm.id)"
+                                x-text="copiedKey === 'modal-all-' + pm.id ? '✓ Datos copiados' : 'Copiar todo'">
+                        </button>
+
+                        <p x-show="pm.instructions" class="pay-instructions" x-text="pm.instructions"></p>
+                    </div>
+                </template>
+            </div>
         </div>
     </div>
 </div>

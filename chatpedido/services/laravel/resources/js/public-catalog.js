@@ -18,6 +18,10 @@ export default (payload, placeholder) => ({
     sent: false,
     categoryDropdownOpen: false,
     searchQuery: '',
+    selectedPaymentId: null,
+    paymentsModalOpen: false,
+    copiedKey: null,
+    _copyTimer: null,
 
     init() {
         this.payload.categories.forEach((category) => {
@@ -115,21 +119,80 @@ export default (payload, placeholder) => ({
         }
     },
 
+    // ---------- Métodos de pago ----------
+    get paymentMethods() {
+        return Array.isArray(this.payload?.payment_methods) ? this.payload.payment_methods : [];
+    },
+
+    get selectedPayment() {
+        return this.paymentMethods.find((pm) => pm.id === this.selectedPaymentId) || null;
+    },
+
+    selectPayment(id) {
+        this.selectedPaymentId = this.selectedPaymentId === id ? null : id;
+        this.persist();
+    },
+
+    copyText(text, key) {
+        if (!text) return;
+        const value = String(text);
+        const markCopied = () => {
+            this.copiedKey = key;
+            if (this._copyTimer) clearTimeout(this._copyTimer);
+            this._copyTimer = setTimeout(() => {
+                if (this.copiedKey === key) this.copiedKey = null;
+            }, 1800);
+        };
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = value;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.top = '-9999px';
+                ta.style.left = '-9999px';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, value.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) markCopied();
+            } catch (e) {
+                // Silencioso si el navegador bloquea el portapapeles
+            }
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(value).then(markCopied).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    },
+
     // ---------- Persistencia ----------
     restore() {
         try {
             const saved = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
             this.generalNote = typeof saved.generalNote === 'string' ? saved.generalNote.slice(0, GENERAL_NOTE_MAX) : '';
             this.cart = (Array.isArray(saved.cart) ? saved.cart : []).filter((item) => this.isValidItem(item));
+            const savedPayId = saved.selectedPaymentId ?? null;
+            this.selectedPaymentId = this.paymentMethods.some((pm) => pm.id === savedPayId) ? savedPayId : null;
         } catch (error) {
             this.cart = [];
             this.generalNote = '';
+            this.selectedPaymentId = null;
         }
         this.persist();
     },
 
     persist() {
-        localStorage.setItem(this.storageKey, JSON.stringify({ cart: this.cart, generalNote: this.generalNote }));
+        localStorage.setItem(this.storageKey, JSON.stringify({
+            cart: this.cart,
+            generalNote: this.generalNote,
+            selectedPaymentId: this.selectedPaymentId,
+        }));
     },
 
     isValidItem(item) {
@@ -255,6 +318,7 @@ export default (payload, placeholder) => ({
         if (!window.confirm('¿Vaciar el pedido?')) return;
         this.cart = [];
         this.generalNote = '';
+        this.selectedPaymentId = null;
         this.sent = false;
         this.cartOpen = false;
         this.persist();
@@ -318,6 +382,10 @@ export default (payload, placeholder) => ({
             if (item.note) lines.push(`   Nota: ${item.note}`);
         });
         lines.push('', `*Total estimado: ${this.money(this.totalCents)}*`);
+        const pm = this.selectedPayment;
+        if (pm) {
+            lines.push(`Método de pago: ${pm.label}${pm.currency ? ` (${pm.currency})` : ''}`);
+        }
         const generalNote = this.cleanNote(this.generalNote, GENERAL_NOTE_MAX);
         if (generalNote) lines.push('', `Nota general: ${generalNote}`);
         lines.push('', '_Pedido generado desde el catálogo web. La tienda confirmará el monto final._');

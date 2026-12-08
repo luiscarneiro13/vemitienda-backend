@@ -7,6 +7,7 @@ use App\Core\Companies\Models\Company;
 use App\Core\Companies\Services\CompanySettingsManager;
 use App\Domain\Catalog\Models\Catalog;
 use App\Domain\Catalog\Models\CatalogCategory;
+use App\Domain\Catalog\Models\PaymentMethod;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductOption;
 use App\Domain\Catalog\Models\ProductOptionGroup;
@@ -62,6 +63,13 @@ class PublicCatalogPresenter
             ->map(fn (Product $p): array => $this->formatProduct($p))
             ->all();
 
+        $paymentMethods = PaymentMethod::withoutTenancy()
+            ->where('company_id', $company->id)
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
         return [
             'store' => [
                 'name' => $company->name,
@@ -80,6 +88,16 @@ class PublicCatalogPresenter
             ],
             'settings' => $settings,
             'featured_products' => $featuredProducts,
+            'payment_methods' => $paymentMethods->map(fn (PaymentMethod $pm): array => [
+                'id' => $pm->id,
+                'type' => $pm->type,
+                'type_label' => $pm->typeLabel(),
+                'label' => $pm->label,
+                'currency' => $pm->currency,
+                'instructions' => $pm->instructions,
+                'fields' => $pm->formattedFields(),
+                'copy_all_text' => $pm->copyAllText(),
+            ])->values()->all(),
             'track_order_url' => route('public.catalog.track_order', [
                 'companySlug' => $company->slug,
                 'branchUuid' => $branch->uuid,

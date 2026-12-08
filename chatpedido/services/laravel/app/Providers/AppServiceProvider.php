@@ -9,11 +9,13 @@ use App\Core\Companies\Models\Company;
 use App\Domain\Catalog\Listeners\CreateDefaultCatalogForCompany;
 use App\Domain\Catalog\Models\Catalog;
 use App\Domain\Catalog\Models\CatalogCategory;
+use App\Domain\Catalog\Models\PaymentMethod;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductOption;
 use App\Domain\Catalog\Models\ProductOptionGroup;
 use App\Domain\Catalog\Policies\CatalogCategoryPolicy;
 use App\Domain\Catalog\Policies\CatalogPolicy;
+use App\Domain\Catalog\Policies\PaymentMethodPolicy;
 use App\Domain\Catalog\Policies\ProductPolicy;
 use App\Domain\Catalog\Services\PublicCatalogCache;
 use App\Domain\Locations\Models\City;
@@ -74,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Branch::class, BranchPolicy::class);
         Gate::policy(Catalog::class, CatalogPolicy::class);
         Gate::policy(CatalogCategory::class, CatalogCategoryPolicy::class);
+        Gate::policy(PaymentMethod::class, PaymentMethodPolicy::class);
         Gate::policy(Product::class, ProductPolicy::class);
 
         Event::listen(CompanyCreated::class, CreateDefaultCatalogForCompany::class);
@@ -106,7 +109,7 @@ class AppServiceProvider extends ServiceProvider
             });
         }
 
-        foreach ([CatalogCategory::class, Product::class, ProductOptionGroup::class, ProductOption::class] as $catalogModel) {
+        foreach ([CatalogCategory::class, PaymentMethod::class, Product::class, ProductOptionGroup::class, ProductOption::class] as $catalogModel) {
             $catalogModel::saved(fn ($model) => PublicCatalogCache::bumpCompany((int) $model->company_id));
             $catalogModel::deleted(fn ($model) => PublicCatalogCache::bumpCompany((int) $model->company_id));
         }
