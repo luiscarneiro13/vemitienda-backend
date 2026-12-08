@@ -48,9 +48,15 @@ echo ">> Instalando dependencias Composer y NPM..."
 docker exec "$APP_CONTAINER" chown -R www-data:www-data /var/www
 docker exec "$APP_CONTAINER" chmod -R 775 /var/www/storage/logs /var/www/storage /var/www/bootstrap/cache
 docker exec "$APP_CONTAINER" php artisan optimize:clear
-docker exec "$APP_CONTAINER" composer install --ignore-platform-req=ext-gd
-docker exec "$APP_CONTAINER" npm install
-docker exec "$APP_CONTAINER" npm run build
+if ! docker exec "$APP_CONTAINER" test -f /var/www/vendor/autoload.php; then
+    docker exec "$APP_CONTAINER" composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-req=ext-gd
+fi
+if docker exec "$APP_CONTAINER" sh -c "command -v npm >/dev/null 2>&1"; then
+    docker exec "$APP_CONTAINER" npm install
+    docker exec "$APP_CONTAINER" npm run build
+else
+    echo ">> npm no disponible en imagen prod (assets ya compilados en build multi-stage)."
+fi
 
 echo ""
 echo ">> Ejecutando migraciones..."
@@ -66,6 +72,10 @@ echo ">> queue:work corre como servicio 'queue-worker' administrado por docker-c
 echo ""
 echo ">> Creando enlace simbólico..."
 docker exec -d "$APP_CONTAINER" php artisan storage:link
+
+echo ""
+echo ">> Recargando configuración de Nginx..."
+docker exec "$NGINX_CONTAINER" nginx -s reload || true
 
 echo ""
 echo ">> Limpiando imágenes huérfanas..."

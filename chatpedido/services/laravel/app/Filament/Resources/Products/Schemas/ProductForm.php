@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Core\Media\Services\SquareWebpImageProcessor;
 use App\Domain\Catalog\Enums\OptionSelectionType;
 use App\Domain\Catalog\Models\Catalog;
 use App\Filament\Support\CatalogSelect;
@@ -16,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProductForm
 {
@@ -62,8 +64,16 @@ class ProductForm
                     ->disk('public')
                     ->directory('products')
                     ->visibility('public')
-                    ->maxSize(2048)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5120)
                     ->imageEditor()
+                    ->imageEditorAspectRatios(['1:1'])
+                    ->imageCropAspectRatio('1:1')
+                    ->imageResizeMode('cover')
+                    ->imageResizeTargetWidth('800')
+                    ->imageResizeTargetHeight('800')
+                    ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(SquareWebpImageProcessor::class)->store($file, 'products', 800))
+                    ->helperText('Formato cuadrado (1:1). Puedes recortar y hacer zoom antes de subir; se convertirá automáticamente a WebP.')
                     ->columnSpanFull(),
                 TextInput::make('image_url')
                     ->label('o URL de imagen externa')

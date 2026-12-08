@@ -9,8 +9,9 @@ RUN apk add --no-cache \
         oniguruma-dev \
         freetype-dev \
         libjpeg-turbo-dev \
+        libwebp-dev \
         mysql-client \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
         mbstring \
@@ -58,6 +59,7 @@ RUN { \
 
 COPY . .
 COPY --from=node_builder /app/public/build ./public/build
+RUN cp -a /var/www/public /var/www/public-image
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts \
     && chown -R www-data:www-data storage bootstrap/cache

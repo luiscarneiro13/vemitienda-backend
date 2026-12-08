@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Companies\Schemas;
 
+use App\Core\Media\Services\SquareWebpImageProcessor;
 use App\Domain\Locations\Models\City;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class CompanyForm
 {
@@ -107,9 +109,16 @@ class CompanyForm
                             ->disk('public')
                             ->directory('logos')
                             ->visibility('public')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(5120)
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['1:1'])
+                            ->imageCropAspectRatio('1:1')
                             ->imageResizeMode('cover')
-                            ->maxSize(2048)
-                            ->helperText('Sube el logo de tu tienda en formato PNG, JPG o SVG (máx. 2MB). Se muestra en tu catálogo web y en el directorio.'),
+                            ->imageResizeTargetWidth('512')
+                            ->imageResizeTargetHeight('512')
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(SquareWebpImageProcessor::class)->store($file, 'logos', 512))
+                            ->helperText('Formato cuadrado (1:1). Puedes recortar y hacer zoom antes de subir; se convertirá automáticamente a WebP.'),
                         TextInput::make('store_category')
                             ->label('Categoría del comercio')
                             ->placeholder('Ej: Hamburguesas, Pizzería, Cafetería, Farmacia, Ferretería')
