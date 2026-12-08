@@ -54,13 +54,15 @@ class CompanyForm
                                 TextInput::make('store_category')
                                     ->label('Categoría del comercio')
                                     ->placeholder('Ej: Hamburguesas, Pizzería, Cafetería, Farmacia, Ferretería')
-                                    ->maxLength(100),
+                                    ->maxLength(100)
+                                    ->columnSpanFull(),
                                 TextInput::make('cover_image_url')
                                     ->label('URL de la foto de portada (opcional)')
                                     ->url()
                                     ->rules(['nullable', 'url:https'])
                                     ->maxLength(2048)
-                                    ->helperText('Enlace HTTPS a una imagen pública para la tarjeta de tu tienda en el directorio.'),
+                                    ->helperText('Enlace HTTPS a una imagen pública para la tarjeta de tu tienda en el directorio.')
+                                    ->hidden(),
                                 Textarea::make('store_description')
                                     ->label('Descripción de la tienda')
                                     ->placeholder('Describe brevemente tu especialidad, propuesta culinaria o productos...')
