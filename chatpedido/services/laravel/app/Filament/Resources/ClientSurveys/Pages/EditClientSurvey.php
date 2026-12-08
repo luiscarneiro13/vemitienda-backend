@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ClientSurveys\Pages;
 
 use App\Domain\Surveys\Models\ClientSurvey;
+use App\Domain\Surveys\Services\SurveySchemaBuilder;
 use App\Filament\Resources\ClientSurveys\ClientSurveyResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -59,6 +60,17 @@ class EditClientSurvey extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('quote_json')
+                ->label('JSON Presupuesto')
+                ->icon(Heroicon::OutlinedCodeBracketSquare)
+                ->color('success')
+                ->modalHeading(fn (ClientSurvey $record): string => 'Resultado JSON — ' . $record->title)
+                ->modalWidth('4xl')
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Cerrar')
+                ->modalContent(fn (ClientSurvey $record) => view('surveys.quote-json-modal', [
+                    'json' => SurveySchemaBuilder::buildQuoteJson($record),
+                ])),
             Action::make('summary')
                 ->label('Ver / Imprimir Resumen')
                 ->icon(Heroicon::OutlinedDocumentText)

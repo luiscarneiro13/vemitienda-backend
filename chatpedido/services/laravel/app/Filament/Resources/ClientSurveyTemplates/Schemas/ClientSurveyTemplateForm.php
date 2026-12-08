@@ -18,6 +18,7 @@ class ClientSurveyTemplateForm
             ->components([
                 Section::make('Datos de la Plantilla')
                     ->columns(2)
+                    ->columnSpanFull()
                     ->schema([
                         TextInput::make('name')
                             ->label('Nombre')
@@ -44,12 +45,13 @@ class ClientSurveyTemplateForm
                     ]),
                 Section::make('Esquema JSON de Preguntas')
                     ->description('Estructura JSON con clave "sections" y sus campos dinámicos.')
+                    ->columnSpanFull()
                     ->schema([
                         Textarea::make('schema')
                             ->label('Schema JSON')
                             ->required()
                             ->rule('json')
-                            ->rows(22)
+                            ->rows(28)
                             ->extraInputAttributes([
                                 'class' => 'font-mono text-xs',
                                 'spellcheck' => 'false',

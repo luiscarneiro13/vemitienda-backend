@@ -667,4 +667,85 @@ class SurveySchemaBuilder
 
         return implode("\n", $lines);
     }
+
+    /**
+     * Genera el JSON estructurado de la encuesta listo para copiar y calcular presupuesto.
+     */
+    public static function buildQuoteJson(ClientSurvey $survey): string
+    {
+        $survey->loadMissing(['template', 'prospectClient']);
+
+        $template = $survey->template;
+        $client = $survey->prospectClient;
+        $rawAnswers = is_array($survey->answers) ? $survey->answers : [];
+        $sectionsOutput = [];
+
+        foreach (($template?->schema['sections'] ?? []) as $sectionData) {
+            if (! is_array($sectionData)) {
+                continue;
+            }
+
+            $sectionAnswers = [];
+
+            foreach (($sectionData['fields'] ?? $sectionData['questions'] ?? []) as $question) {
+                if (! is_array($question) || empty($question['key'])) {
+                    continue;
+                }
+
+                $key = (string) $question['key'];
+                $rawValue = $rawAnswers[$key] ?? null;
+
+                if ($rawValue === null || $rawValue === '' || $rawValue === [] || $rawValue === false) {
+                    continue;
+                }
+
+                $options = is_array($question['options'] ?? null) ? $question['options'] : [];
+
+                $sectionAnswers[$key] = [
+                    'label' => (string) ($question['label'] ?? $key),
+                    'value' => self::formatAnswerValue($rawValue, $options),
+                    'raw' => $rawValue,
+                ];
+            }
+
+            if ($sectionAnswers !== []) {
+                $sectionsOutput[] = [
+                    'group' => $sectionData['group'] ?? null,
+                    'title' => (string) ($sectionData['title'] ?? 'Sección'),
+                    'answers' => $sectionAnswers,
+                ];
+            }
+        }
+
+        $payload = [
+            'survey' => [
+                'id' => $survey->getKey(),
+                'title' => $survey->title,
+                'status' => ClientSurvey::STATUS_LABELS[$survey->status] ?? $survey->status,
+                'complexity_level' => $survey->complexity_level ?? 'Básico',
+                'updated_at' => $survey->updated_at?->toIso8601String(),
+            ],
+            'client' => $client ? [
+                'name' => $client->name,
+                'contact_name' => $client->contact_name,
+                'phone' => $client->phone,
+                'email' => $client->email,
+                'city' => $client->city,
+                'country' => $client->country,
+                'industry' => $client->industry,
+            ] : null,
+            'template' => $template ? [
+                'name' => $template->name,
+                'slug' => $template->slug,
+                'industry' => $template->industry,
+            ] : null,
+            'sections' => $sectionsOutput,
+            'internal_notes' => $survey->internal_notes,
+        ];
+
+        return (string) json_encode(
+            $payload,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+    }
 }
