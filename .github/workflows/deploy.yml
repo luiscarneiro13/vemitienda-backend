@@ -28,3 +28,4 @@ jobs:
             docker compose -f docker-compose.prod.yml build &&
             ./start.sh &&
             docker image prune -af
+            
