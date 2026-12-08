@@ -1,3 +1,19 @@
+@php
+    $store = $payload['store'] ?? null;
+    $branch = $payload['branch'] ?? null;
+    $metaTitle = $store['name'] ?? trim($__env->yieldContent('title', config('app.name')));
+    $metaDescription = trim((string) ($store['description'] ?? ''));
+    if ($metaDescription === '' && $store) {
+        $branchCity = trim((string) ($branch['city'] ?? ''));
+        $metaDescription = $branchCity !== ''
+            ? "Catálogo de {$metaTitle} · {$branchCity}"
+            : "Catálogo de {$metaTitle}";
+    }
+    $rawStoreLogo = $store['logo_url'] ?? null;
+    $storeLogoUrl = $rawStoreLogo
+        ? (preg_match('#^https?://#i', $rawStoreLogo) ? $rawStoreLogo : url($rawStoreLogo))
+        : null;
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -5,9 +21,32 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <title>@yield('title', config('app.name'))</title>
-        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-        <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-        <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        @if ($store)
+            <meta name="description" content="{{ $metaDescription }}">
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="{{ $metaTitle }}">
+            <meta property="og:title" content="{{ $metaTitle }}">
+            <meta property="og:description" content="{{ $metaDescription }}">
+            <meta name="twitter:card" content="summary">
+            <meta name="twitter:title" content="{{ $metaTitle }}">
+            <meta name="twitter:description" content="{{ $metaDescription }}">
+            @if ($storeLogoUrl)
+                <meta property="og:image" content="{{ $storeLogoUrl }}">
+                <meta property="og:image:secure_url" content="{{ $storeLogoUrl }}">
+                <meta property="og:image:alt" content="{{ $metaTitle }}">
+                <meta name="twitter:image" content="{{ $storeLogoUrl }}">
+                <link rel="icon" href="{{ $storeLogoUrl }}">
+                <link rel="apple-touch-icon" href="{{ $storeLogoUrl }}">
+            @else
+                <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+                <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+                <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+            @endif
+        @else
+            <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+            <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+            <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+        @endif
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
