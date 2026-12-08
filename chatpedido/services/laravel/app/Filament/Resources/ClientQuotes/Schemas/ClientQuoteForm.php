@@ -193,14 +193,14 @@ class ClientQuoteForm
                     ]),
 
                 Section::make('Alertas y Observaciones Automáticas')
-                    ->description('Inconsistencias detectadas en la encuesta que conviene validar antes de enviar.')
+                    ->description('Inconsistencias detectadas en la encuesta que conviene validar antes de enviar. Son internas y no salen en el PDF.')
                     ->icon(Heroicon::OutlinedExclamationTriangle)
                     ->columnSpanFull()
                     ->collapsible()
-                    ->visible(fn (Get $get): bool => is_array($get('warnings')) && count($get('warnings')) > 0)
+                    ->collapsed(fn (Get $get): bool => ! is_array($get('warnings')) || count($get('warnings')) === 0)
                     ->schema([
                         Repeater::make('warnings')
-                            ->label('Alertas')
+                            ->label('Alertas internas (no salen en el PDF)')
                             ->simple(
                                 TextInput::make('warning')
                                     ->label('Alerta')

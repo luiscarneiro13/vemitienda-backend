@@ -476,6 +476,12 @@
                         "si": "Sí",
                         "no_sabe": "No sabe"
                     },
+                    "visible_if": {
+                        "in": [
+                            "facturacion_fiscal"
+                        ],
+                        "field": "cash_register_and_billing"
+                    },
                     "complexity_weights": {
                         "si": 1
                     }
@@ -734,6 +740,15 @@
                         "migracion_datos": "Migración de miembros desde Excel / base de datos anterior",
                         "whatsapp_business": "Integración con WhatsApp Business API"
                     },
+                    "option_visible_if": {
+                        "multi_sucursal": {
+                            "in": [
+                                "2_3",
+                                "4_plus"
+                            ],
+                            "field": "branches_count"
+                        }
+                    },
                     "complexity_weights": {
                         "contabilidad": 2,
                         "modo_offline": 5,
@@ -766,6 +781,14 @@
                         "asistencia": "Asistencia y horas pico",
                         "ventas_pos": "Ventas POS e inventario",
                         "entrenadores": "Desempeño de entrenadores"
+                    },
+                    "option_visible_if": {
+                        "ventas_pos": {
+                            "in": [
+                                "si"
+                            ],
+                            "field": "sells_products"
+                        }
                     },
                     "complexity_weights": {
                         "ingresos": 1,

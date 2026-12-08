@@ -346,7 +346,26 @@ class SurveySchemaBuilder
         $placeholder = isset($question['placeholder']) ? (string) $question['placeholder'] : null;
         $helperText = isset($question['helper_text']) ? (string) $question['helper_text'] : null;
         $options = is_array($question['options'] ?? null) ? $question['options'] : [];
+        $optionVisibleIf = is_array($question['option_visible_if'] ?? null) ? $question['option_visible_if'] : [];
         $required = (bool) ($question['required'] ?? false);
+
+        $resolvedOptions = $optionVisibleIf !== []
+            ? static function (Get $get) use ($options, $optionVisibleIf): array {
+                $filtered = [];
+
+                foreach ($options as $optionKey => $optionLabel) {
+                    $rule = $optionVisibleIf[$optionKey] ?? null;
+
+                    if (is_array($rule) && ! self::matchesVisibilityRule($get, $rule)) {
+                        continue;
+                    }
+
+                    $filtered[$optionKey] = $optionLabel;
+                }
+
+                return $filtered;
+            }
+            : $options;
 
         $component = match ($type) {
             'number' => TextInput::make($key)
@@ -365,7 +384,7 @@ class SurveySchemaBuilder
 
             'select' => Select::make($key)
                 ->label($label)
-                ->options($options)
+                ->options($resolvedOptions)
                 ->searchable()
                 ->placeholder($placeholder ?? 'Seleccione una opción...')
                 ->live(),
@@ -373,21 +392,21 @@ class SurveySchemaBuilder
             'radio' => count($options) <= 4
                 ? ToggleButtons::make($key)
                     ->label($label)
-                    ->options($options)
+                    ->options($resolvedOptions)
                     ->inline()
                     ->grouped(false)
                     ->live()
                     ->columnSpanFull()
                 : Radio::make($key)
                     ->label($label)
-                    ->options($options)
+                    ->options($resolvedOptions)
                     ->columns(['default' => 1, 'md' => 2])
                     ->live()
                     ->columnSpanFull(),
 
             'checkbox_list' => CheckboxList::make($key)
                 ->label($label)
-                ->options($options)
+                ->options($resolvedOptions)
                 ->columns(['default' => 1, 'md' => 2])
                 ->gridDirection('row')
                 ->bulkToggleable()
@@ -421,31 +440,44 @@ class SurveySchemaBuilder
         }
 
         if (isset($question['visible_if']) && is_array($question['visible_if']) && method_exists($component, 'visible')) {
-            $targetField = (string) ($question['visible_if']['field'] ?? '');
-            $allowedValues = $question['visible_if']['in'] ?? [];
+            $rule = $question['visible_if'];
+            $targetField = (string) ($rule['field'] ?? '');
+            $allowedValues = $rule['in'] ?? [];
 
             if ($targetField !== '' && is_array($allowedValues) && $allowedValues !== []) {
-                $allowedStrings = array_map('strval', $allowedValues);
-
-                $component->visible(static function (Get $get) use ($targetField, $allowedStrings): bool {
-                    $currentValue = $get('answers.' . $targetField);
-
-                    if ($currentValue === null || $currentValue === '' || $currentValue === []) {
-                        return false;
-                    }
-
-                    if (is_array($currentValue)) {
-                        $currentStrings = array_map('strval', $currentValue);
-
-                        return count(array_intersect($currentStrings, $allowedStrings)) > 0;
-                    }
-
-                    return in_array((string) $currentValue, $allowedStrings, true);
-                });
+                $component->visible(static fn (Get $get): bool => self::matchesVisibilityRule($get, $rule));
             }
         }
 
         return $component;
+    }
+
+    /**
+     * @param  array<string, mixed>  $rule
+     */
+    protected static function matchesVisibilityRule(Get $get, array $rule): bool
+    {
+        $targetField = (string) ($rule['field'] ?? '');
+        $allowedValues = $rule['in'] ?? [];
+
+        if ($targetField === '' || ! is_array($allowedValues) || $allowedValues === []) {
+            return true;
+        }
+
+        $allowedStrings = array_map('strval', $allowedValues);
+        $currentValue = $get('answers.' . $targetField);
+
+        if ($currentValue === null || $currentValue === '' || $currentValue === []) {
+            return false;
+        }
+
+        if (is_array($currentValue)) {
+            $currentStrings = array_map('strval', $currentValue);
+
+            return count(array_intersect($currentStrings, $allowedStrings)) > 0;
+        }
+
+        return in_array((string) $currentValue, $allowedStrings, true);
     }
 
     /**

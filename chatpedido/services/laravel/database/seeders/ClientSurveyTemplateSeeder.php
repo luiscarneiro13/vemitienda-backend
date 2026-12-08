@@ -438,6 +438,7 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'complexity_weights' => [
                                         'si' => 1,
                                     ],
+                                    'visible_if' => ['field' => 'cash_register_and_billing', 'in' => ['facturacion_fiscal']],
                                 ],
                                 [
                                     'key' => 'partial_payments',
@@ -675,6 +676,9 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'multi_sucursal' => 4,
                                         'contabilidad' => 2,
                                     ],
+                                    'option_visible_if' => [
+                                        'multi_sucursal' => ['field' => 'branches_count', 'in' => ['2_3', '4_plus']],
+                                    ],
                                 ],
                                 [
                                     'key' => 'migration_source',
@@ -702,6 +706,9 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'retencion' => 1,
                                         'ventas_pos' => 1,
                                         'entrenadores' => 1,
+                                    ],
+                                    'option_visible_if' => [
+                                        'ventas_pos' => ['field' => 'sells_products', 'in' => ['si']],
                                     ],
                                 ],
                             ],
