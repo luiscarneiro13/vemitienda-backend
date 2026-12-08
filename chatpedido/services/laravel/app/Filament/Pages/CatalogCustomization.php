@@ -4,10 +4,10 @@ namespace App\Filament\Pages;
 
 use App\Core\Companies\Models\Company;
 use App\Core\Companies\Services\CompanySettingsManager;
+use App\Domain\Catalog\Services\PublicCatalogCache;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -30,7 +30,9 @@ class CatalogCustomization extends Page implements HasForms
 
     protected static string|UnitEnum|null $navigationGroup = 'Catálogo';
 
-    protected static ?string $navigationLabel = 'Diseño y Plantilla';
+    protected static ?string $navigationLabel = 'Diseño';
+
+    protected static ?string $title = 'Diseño del Catálogo';
 
     protected static ?int $navigationSort = 4;
 
@@ -72,7 +74,6 @@ class CatalogCustomization extends Page implements HasForms
         $settings = app(CompanySettingsManager::class)->group($this->activeCompany, 'catalog');
 
         $this->form->fill([
-            'template_id' => $settings['catalog.template_id'] ?? $settings['template_id'] ?? 'grid_2col',
             'primary_color' => $settings['catalog.primary_color'] ?? $settings['primary_color'] ?? '#a04100',
             'secondary_color' => $settings['catalog.secondary_color'] ?? $settings['secondary_color'] ?? '#b7131a',
             'show_search' => (bool) ($settings['catalog.show_search'] ?? $settings['show_search'] ?? true),
@@ -92,8 +93,6 @@ class CatalogCustomization extends Page implements HasForms
     {
         return $schema
             ->components([
-                Hidden::make('template_id')->required(),
-
                 Section::make('Paleta de Colores de la Marca')
                     ->description('Personaliza los acentos principales para alinearlos con la identidad de tu negocio.')
                     ->columns(2)
@@ -180,11 +179,6 @@ class CatalogCustomization extends Page implements HasForms
             ->statePath('data');
     }
 
-    public function selectTemplate(string $templateId): void
-    {
-        $this->data['template_id'] = $templateId;
-    }
-
     public function save(): void
     {
         if (! $this->activeCompany) {
@@ -194,12 +188,30 @@ class CatalogCustomization extends Page implements HasForms
         $state = $this->form->getState();
         $manager = app(CompanySettingsManager::class);
 
+        $allowedKeys = [
+            'primary_color',
+            'secondary_color',
+            'show_search',
+            'show_delivery_time',
+            'delivery_time_text',
+            'show_free_shipping_bar',
+            'free_shipping_threshold',
+            'show_promo_banner',
+            'promo_title',
+            'promo_subtitle',
+            'promo_code',
+            'show_featured_carousel',
+        ];
+
         $settings = [];
-        foreach ($state as $key => $value) {
-            $settings['catalog.'.$key] = $value;
+        foreach ($allowedKeys as $key) {
+            if (array_key_exists($key, $state)) {
+                $settings['catalog.'.$key] = $state[$key];
+            }
         }
 
         $manager->setMany($this->activeCompany, $settings, 'catalog');
+        PublicCatalogCache::bumpCompany((int) $this->activeCompany->id);
 
         Notification::make()
             ->title('Diseño actualizado con éxito')

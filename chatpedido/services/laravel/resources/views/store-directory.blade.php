@@ -125,8 +125,15 @@
                 @foreach ($stores as $store)
                     @php($branch = $store->branches->sole())
                     <a class="card" href="{{ route('public.catalog.show', ['companySlug' => $store->slug, 'branchUuid' => $branch->uuid]) }}" aria-label="Ver catálogo de {{ $store->name }}, {{ $branch->name }}">
-                        <div class="card-photo">
-                            <img src="{{ $store->coverImageUrl() ?? $store->logoUrl() ?? asset('store-placeholder.svg') }}" alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
+                        @php
+                            $coverSrc = $store->coverImageUrl() ?? $store->logoUrl() ?? asset('store-placeholder.svg');
+                            $isLogoCover = $store->logoUrl() && $coverSrc === $store->logoUrl();
+                        @endphp
+                        <div class="card-photo {{ $isLogoCover ? 'card-photo--logo' : '' }}">
+                            @if ($isLogoCover)
+                                <img class="card-photo-bg" src="{{ $coverSrc }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                            @endif
+                            <img class="card-photo-main" src="{{ $coverSrc }}" alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
                             @if ($store->store_category)<span class="category-badge">{{ $store->store_category }}</span>@endif
                         </div>
                         <div class="card-body">

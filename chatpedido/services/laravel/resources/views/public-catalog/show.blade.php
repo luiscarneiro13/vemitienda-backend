@@ -158,7 +158,7 @@
                                            :disabled="isOptionDisabled(group, option.id)"
                                            @change="toggleOption(group, option.id)">
                                     <span class="oname" x-text="option.name"></span>
-                                    <span x-show="!group.is_removal && option.price_cents > 0" class="oprice" x-text="'+' + money(option.price_cents)"></span>
+                                    <span x-show="!group.is_removal && optionPriceLabel(group, option)" class="oprice" x-text="optionPriceLabel(group, option)"></span>
                                     <span x-show="group.is_removal" class="oprice free">se quita</span>
                                 </label>
                             </template>

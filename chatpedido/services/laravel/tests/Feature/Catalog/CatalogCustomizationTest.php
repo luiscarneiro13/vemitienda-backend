@@ -10,6 +10,7 @@ use App\Domain\Catalog\Models\CatalogCategory;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Services\PublicCatalogPresenter;
 use App\Filament\Pages\CatalogCustomization;
+use App\Filament\Pages\CatalogTemplates;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -161,19 +162,39 @@ class CatalogCustomizationTest extends TestCase
 
         Livewire::test(CatalogCustomization::class)
             ->assertSuccessful()
-            ->assertSee('Plantilla Visual del Menú')
-            ->assertSee('10 Diseños Disponibles')
-            ->assertSee('Ofertas Flash & Urgencia')
-            ->assertSee('Wizard Paso a Paso (Arma tu Combo)')
-            ->assertSee('Combos Familiares & Catering')
-            ->assertSee('Directorio Multi-Marca / Cocinas')
-            ->assertSee('Menú Fitness & Saludable')
-            ->assertSee('templates-demo/grid_2col.html')
-            ->assertSee('Ver demo')
-            ->assertSee('Paleta de Colores de la Marca');
+            ->assertSee('Paleta de Colores de la Marca')
+            ->assertDontSee('Plantilla Visual del Menú');
     }
 
     public function test_store_owner_can_save_customization_settings(): void
+    {
+        [$company] = $this->makeStore();
+
+        $manager = app(CompanySettingsManager::class);
+        $manager->set($company, 'catalog.template_id', 'compact_list', 'string', 'catalog');
+
+        $owner = User::factory()->create();
+        $owner->assignRole('store_owner');
+        $owner->companies()->attach($company->id, ['role' => 'owner']);
+
+        $this->actingAs($owner);
+
+        Livewire::test(CatalogCustomization::class)
+            ->set('data.primary_color', '#123456')
+            ->set('data.secondary_color', '#654321')
+            ->set('data.show_promo_banner', true)
+            ->set('data.promo_title', 'Super Promo')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('compact_list', $manager->get($company, 'catalog.template_id'));
+        $this->assertSame('#123456', $manager->get($company, 'catalog.primary_color'));
+        $this->assertSame('#654321', $manager->get($company, 'catalog.secondary_color'));
+        $this->assertTrue($manager->get($company, 'catalog.show_promo_banner'));
+        $this->assertSame('Super Promo', $manager->get($company, 'catalog.promo_title'));
+    }
+
+    public function test_store_owner_can_access_catalog_templates_page(): void
     {
         [$company] = $this->makeStore();
 
@@ -183,21 +204,56 @@ class CatalogCustomizationTest extends TestCase
 
         $this->actingAs($owner);
 
-        Livewire::test(CatalogCustomization::class)
-            ->set('data.template_id', 'editorial_cards')
-            ->set('data.primary_color', '#123456')
-            ->set('data.secondary_color', '#654321')
-            ->set('data.show_promo_banner', true)
-            ->set('data.promo_title', 'Super Promo')
+        Livewire::test(CatalogTemplates::class)
+            ->assertSuccessful()
+            ->assertSee('Plantilla Visual del Menú')
+            ->assertSee('10 Diseños Disponibles')
+            ->assertSee('Ofertas Flash & Urgencia')
+            ->assertSee('Wizard Paso a Paso (Arma tu Combo)')
+            ->assertSee('Combos Familiares & Catering')
+            ->assertSee('Directorio Multi-Marca / Cocinas')
+            ->assertSee('Menú Fitness & Saludable')
+            ->assertSee('templates-demo/grid_2col.html')
+            ->assertSee('Ver demo');
+    }
+
+    public function test_store_owner_can_select_and_save_catalog_template(): void
+    {
+        [$company] = $this->makeStore();
+
+        $owner = User::factory()->create();
+        $owner->assignRole('store_owner');
+        $owner->companies()->attach($company->id, ['role' => 'owner']);
+
+        $this->actingAs($owner);
+
+        Livewire::test(CatalogTemplates::class)
+            ->call('selectTemplate', 'editorial_cards')
+            ->assertSet('selectedTemplate', 'editorial_cards')
             ->call('save')
             ->assertHasNoErrors();
 
         $manager = app(CompanySettingsManager::class);
         $this->assertSame('editorial_cards', $manager->get($company, 'catalog.template_id'));
-        $this->assertSame('#123456', $manager->get($company, 'catalog.primary_color'));
-        $this->assertSame('#654321', $manager->get($company, 'catalog.secondary_color'));
-        $this->assertTrue($manager->get($company, 'catalog.show_promo_banner'));
-        $this->assertSame('Super Promo', $manager->get($company, 'catalog.promo_title'));
+    }
+
+    public function test_catalog_templates_ignores_invalid_template_id(): void
+    {
+        [$company] = $this->makeStore();
+
+        $owner = User::factory()->create();
+        $owner->assignRole('store_owner');
+        $owner->companies()->attach($company->id, ['role' => 'owner']);
+
+        $this->actingAs($owner);
+
+        Livewire::test(CatalogTemplates::class)
+            ->call('selectTemplate', 'invalid_template_xyz')
+            ->assertSet('selectedTemplate', 'grid_2col')
+            ->call('save');
+
+        $manager = app(CompanySettingsManager::class);
+        $this->assertSame('grid_2col', $manager->get($company, 'catalog.template_id'));
     }
 
     public function test_unauthorized_user_cannot_access_catalog_customization(): void
@@ -208,5 +264,6 @@ class CatalogCustomizationTest extends TestCase
         $this->actingAs($user);
 
         $this->assertFalse(CatalogCustomization::canAccess());
+        $this->assertFalse(CatalogTemplates::canAccess());
     }
 }

@@ -360,9 +360,9 @@ class DonatellosPizzaSeeder extends Seeder
             isRemoval: false,
             sortOrder: $sortOrder++,
             options: [
-                ['name' => sprintf('Pequeña ($%s)', number_format($small, 2)), 'price' => 0.00],
-                ['name' => sprintf('Mediana ($%s)', number_format($medium, 2)), 'price' => round($medium - $small, 2)],
-                ['name' => sprintf('Grande ($%s)', number_format($large, 2)), 'price' => round($large - $small, 2)],
+                ['name' => 'Pequeña', 'price' => 0.00],
+                ['name' => 'Mediana', 'price' => round($medium - $small, 2)],
+                ['name' => 'Grande', 'price' => round($large - $small, 2)],
             ],
         );
 

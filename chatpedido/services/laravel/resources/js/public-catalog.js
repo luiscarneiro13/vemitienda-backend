@@ -350,6 +350,18 @@ export default (payload, placeholder) => ({
         }
     },
 
+    isVariantPriceGroup(group) {
+        return !group.is_removal && group.selection_type === 'single' && group.is_required && group.options.some((o) => o.price_cents > 0);
+    },
+
+    optionPriceLabel(group, option) {
+        if (group.is_removal || !this.modalProduct) return '';
+        if (this.isVariantPriceGroup(group)) {
+            return this.money(this.modalProduct.price_cents + option.price_cents);
+        }
+        return option.price_cents > 0 ? `+${this.money(option.price_cents)}` : '';
+    },
+
     optionLines(item) {
         const product = this.productOf(item);
         return product.option_groups
@@ -359,6 +371,10 @@ export default (payload, placeholder) => ({
                 if (group.is_removal) {
                     const names = chosen.map((option) => option.name.replace(/^sin\s+/i, ''));
                     return { text: `Sin: ${names.join(', ')}`, kind: 'rm' };
+                }
+                if (this.isVariantPriceGroup(group)) {
+                    const labels = chosen.map((option) => option.name);
+                    return { text: `${group.name}: ${labels.join(', ')}`, kind: '' };
                 }
                 const labels = chosen.map((option) => (option.price_cents > 0 ? `${option.name} (+${this.money(option.price_cents)})` : option.name));
                 const paid = chosen.some((option) => option.price_cents > 0);

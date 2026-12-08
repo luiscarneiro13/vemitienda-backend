@@ -29,7 +29,7 @@ class PaymentMethodResource extends Resource
 
     protected static ?string $pluralModelLabel = 'métodos de pago';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 6;
 
     public static function form(Schema $schema): Schema
     {
