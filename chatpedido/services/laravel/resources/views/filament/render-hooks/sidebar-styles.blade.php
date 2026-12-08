@@ -337,4 +337,15 @@
         flex-wrap: wrap !important;
         gap: 0.5rem !important;
     }
+
+    /* Placeholders en tamaño small manteniendo los textos actuales */
+    .fi-input::placeholder,
+    .fi-fo-textarea textarea::placeholder,
+    .fi-select-input-placeholder,
+    .choices__placeholder,
+    .fi-sc-wizard input::placeholder,
+    .fi-sc-wizard textarea::placeholder {
+        font-size: 0.78rem !important;
+        line-height: 1.25rem !important;
+    }
 </style>
