@@ -1,15 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guía de uso — ChatPedido</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --ink: #242034;
@@ -24,11 +21,7 @@
       --orange: #ffbe7b;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
@@ -108,11 +101,7 @@
       background: var(--surface);
     }
 
-    nav {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    nav { display: flex; flex-direction: column; gap: 4px; }
 
     .nav-btn {
       width: 100%;
@@ -128,15 +117,8 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: var(--paper);
-      color: var(--ink);
-    }
-
-    .nav-btn:focus-visible {
-      outline: 2px solid var(--purple);
-      outline-offset: 2px;
-    }
+    .nav-btn:hover { background: var(--paper); color: var(--ink); }
+    .nav-btn:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
 
     .nav-btn.active {
       background: var(--lilac);
@@ -192,11 +174,7 @@
       color: var(--ink);
     }
 
-    .steps {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .steps { display: flex; flex-direction: column; gap: 14px; }
 
     .step {
       display: flex;
@@ -255,20 +233,9 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--paper);
-      border-color: var(--input-border);
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid var(--purple);
-      outline-offset: 2px;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
+    .btn:hover:not(:disabled) { background: var(--paper); border-color: var(--input-border); }
+    .btn:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.4; cursor: default; }
 
     .btn-primary {
       background: var(--purple);
@@ -283,25 +250,12 @@
     }
 
     @media (max-width: 860px) {
-      body {
-        flex-direction: column;
-      }
-
-      aside {
-        width: 100%;
-        height: auto;
-        position: relative;
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-      }
-
-      main {
-        padding: 28px 20px;
-      }
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: relative; border-right: none; border-bottom: 1px solid var(--line); }
+      main { padding: 28px 20px; }
     }
   </style>
 </head>
-
 <body>
   <aside>
     <div class="brand">
@@ -487,5 +441,4 @@
     render();
   </script>
 </body>
-
 </html>

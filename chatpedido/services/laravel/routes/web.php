@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', StoreDirectoryController::class)->name('home');
 Route::view('/manual-usuario', 'manual-usuario')->name('manual.usuario');
+Route::view('/privacidad', 'legal.privacidad')->name('legal.privacidad');
+Route::view('/terminos', 'legal.terminos')->name('legal.terminos');
+Route::view('/eliminar-cuenta', 'legal.eliminar')->name('legal.eliminar');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
