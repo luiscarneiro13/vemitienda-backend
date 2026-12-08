@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ClientQuoteProposalController;
 use App\Http\Controllers\Admin\ClientSurveySummaryController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\ProfileController;
@@ -28,6 +29,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/admin/client-surveys/{survey}/summary', ClientSurveySummaryController::class)
         ->name('admin.client-surveys.summary');
+
+    Route::get('/admin/client-quotes/{quote}/proposal', ClientQuoteProposalController::class)
+        ->name('admin.client-quotes.proposal');
 });
 
 if (class_exists(Scramble::class)) {

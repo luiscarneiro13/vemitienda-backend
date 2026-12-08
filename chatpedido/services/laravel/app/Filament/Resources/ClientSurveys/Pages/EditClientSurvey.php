@@ -3,10 +3,14 @@
 namespace App\Filament\Resources\ClientSurveys\Pages;
 
 use App\Domain\Surveys\Models\ClientSurvey;
+use App\Domain\Surveys\Services\SurveyQuoteCalculator;
 use App\Domain\Surveys\Services\SurveySchemaBuilder;
+use App\Filament\Resources\ClientQuotes\ClientQuoteResource;
 use App\Filament\Resources\ClientSurveys\ClientSurveyResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
@@ -60,6 +64,36 @@ class EditClientSurvey extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('generate_quote')
+                ->label('Generar Cotización')
+                ->icon(Heroicon::OutlinedCalculator)
+                ->color('warning')
+                ->modalHeading(fn (ClientSurvey $record): string => 'Generar Cotización — ' . $record->title)
+                ->modalDescription('Se calculará el desglose técnico por fases e ítems a partir de las respuestas de esta encuesta.')
+                ->modalSubmitActionLabel('Generar Cotización')
+                ->schema([
+                    TextInput::make('hourly_rate')
+                        ->label('Tarifa por hora (USD)')
+                        ->numeric()
+                        ->prefix('$')
+                        ->step(0.5)
+                        ->minValue(0)
+                        ->default(10.00)
+                        ->required(),
+                ])
+                ->action(function (ClientSurvey $record, array $data) {
+                    $quote = SurveyQuoteCalculator::createQuoteFromSurvey(
+                        $record,
+                        (float) ($data['hourly_rate'] ?? 10.0)
+                    );
+
+                    Notification::make()
+                        ->title('Cotización generada: ' . $quote->quote_number)
+                        ->success()
+                        ->send();
+
+                    return redirect()->to(ClientQuoteResource::getUrl('edit', ['record' => $quote]));
+                }),
             Action::make('quote_json')
                 ->label('JSON Presupuesto')
                 ->icon(Heroicon::OutlinedCodeBracketSquare)

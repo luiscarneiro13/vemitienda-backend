@@ -3,10 +3,14 @@
 namespace App\Filament\Resources\ClientSurveys\Tables;
 
 use App\Domain\Surveys\Models\ClientSurvey;
+use App\Domain\Surveys\Services\SurveyQuoteCalculator;
 use App\Domain\Surveys\Services\SurveySchemaBuilder;
+use App\Filament\Resources\ClientQuotes\ClientQuoteResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -76,6 +80,37 @@ class ClientSurveysTable
                     ]),
             ])
             ->recordActions([
+                Action::make('generate_quote')
+                    ->iconButton()
+                    ->tooltip('Generar Cotización / Informe Técnico')
+                    ->icon(Heroicon::OutlinedCalculator)
+                    ->color('warning')
+                    ->modalHeading(fn (ClientSurvey $record): string => 'Generar Cotización — ' . $record->title)
+                    ->modalDescription('Se calculará el desglose técnico por fases e ítems a partir de las respuestas de esta encuesta.')
+                    ->modalSubmitActionLabel('Generar Cotización')
+                    ->schema([
+                        TextInput::make('hourly_rate')
+                            ->label('Tarifa por hora (USD)')
+                            ->numeric()
+                            ->prefix('$')
+                            ->step(0.5)
+                            ->minValue(0)
+                            ->default(10.00)
+                            ->required(),
+                    ])
+                    ->action(function (ClientSurvey $record, array $data) {
+                        $quote = SurveyQuoteCalculator::createQuoteFromSurvey(
+                            $record,
+                            (float) ($data['hourly_rate'] ?? 10.0)
+                        );
+
+                        Notification::make()
+                            ->title('Cotización generada: ' . $quote->quote_number)
+                            ->success()
+                            ->send();
+
+                        return redirect()->to(ClientQuoteResource::getUrl('edit', ['record' => $quote]));
+                    }),
                 Action::make('quote_json')
                     ->iconButton()
                     ->tooltip('Resultado JSON para presupuesto')

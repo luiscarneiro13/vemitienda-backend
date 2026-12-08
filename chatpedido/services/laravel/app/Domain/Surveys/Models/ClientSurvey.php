@@ -6,6 +6,7 @@ use App\Domain\Surveys\Services\SurveySchemaBuilder;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ClientSurvey extends Model
 {
@@ -77,5 +78,10 @@ class ClientSurvey extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(ClientQuote::class, 'client_survey_id');
     }
 }

@@ -699,6 +699,30 @@
                     }
                 },
                 {
+                    "key": "mobile_app_features",
+                    "type": "checkbox_list",
+                    "label": "Funcionalidades requeridas en la App / Portal de miembros",
+                    "options": {
+                        "carnet_qr": "Carnet digital con código QR y estado de membresía",
+                        "reserva_clases": "Reserva de clases grupales y lista de espera",
+                        "historial_pagos": "Historial de pagos, vencimientos y subida de capture (Pago Móvil)",
+                        "rutinas_progreso": "Visualización de rutinas asignadas y gráficas de progreso físico"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "pwa_miembros",
+                            "app_nativa"
+                        ],
+                        "field": "platforms_required"
+                    },
+                    "complexity_weights": {
+                        "carnet_qr": 1,
+                        "reserva_clases": 2,
+                        "historial_pagos": 1,
+                        "rutinas_progreso": 2
+                    }
+                },
+                {
                     "key": "integrations_and_tech",
                     "type": "checkbox_list",
                     "label": "Integraciones y requisitos técnicos",

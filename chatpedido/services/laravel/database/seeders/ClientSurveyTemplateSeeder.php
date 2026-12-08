@@ -638,6 +638,24 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'visible_if' => ['field' => 'platforms_required', 'in' => ['pwa_miembros', 'app_nativa']],
                                 ],
                                 [
+                                    'key' => 'mobile_app_features',
+                                    'label' => 'Funcionalidades requeridas en la App / Portal de miembros',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'carnet_qr' => 'Carnet digital con código QR y estado de membresía',
+                                        'historial_pagos' => 'Historial de pagos, vencimientos y subida de capture (Pago Móvil)',
+                                        'reserva_clases' => 'Reserva de clases grupales y lista de espera',
+                                        'rutinas_progreso' => 'Visualización de rutinas asignadas y gráficas de progreso físico',
+                                    ],
+                                    'complexity_weights' => [
+                                        'carnet_qr' => 1,
+                                        'historial_pagos' => 1,
+                                        'reserva_clases' => 2,
+                                        'rutinas_progreso' => 2,
+                                    ],
+                                    'visible_if' => ['field' => 'platforms_required', 'in' => ['pwa_miembros', 'app_nativa']],
+                                ],
+                                [
                                     'key' => 'integrations_and_tech',
                                     'label' => 'Integraciones y requisitos técnicos',
                                     'type' => 'checkbox_list',
