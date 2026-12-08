@@ -50,6 +50,7 @@ docker exec "$APP_CONTAINER" chmod -R 775 /var/www/storage/logs /var/www/storage
 docker exec "$APP_CONTAINER" php artisan optimize:clear
 docker exec "$APP_CONTAINER" composer install --ignore-platform-req=ext-gd
 docker exec "$APP_CONTAINER" npm install
+docker exec "$APP_CONTAINER" npm run build
 
 echo ""
 echo ">> Ejecutando migraciones..."

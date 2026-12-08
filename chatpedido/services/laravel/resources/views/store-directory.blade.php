@@ -133,7 +133,7 @@
                             @if ($isLogoCover)
                                 <img class="card-photo-bg" src="{{ $coverSrc }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
                             @endif
-                            <img class="card-photo-main" src="{{ $coverSrc }}" alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
+                            <img class="card-photo-main" src="{{ $coverSrc }}" alt="" loading="lazy" decoding="async" @if (! $isLogoCover) width="760" height="400" @endif referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
                             @if ($store->store_category)<span class="category-badge">{{ $store->store_category }}</span>@endif
                         </div>
                         <div class="card-body">
