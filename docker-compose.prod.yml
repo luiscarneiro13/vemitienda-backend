@@ -5,6 +5,7 @@ services:
       target: prod
     image: vemitienda-php
     container_name: vemitiendabackend-php
+    restart: unless-stopped
     volumes:
       - ./chatpedido/services/laravel/.env:/var/www/.env
       - ./chatpedido/services/laravel/storage:/var/www/storage
@@ -33,6 +34,7 @@ services:
   nginx:
     image: nginx:stable-alpine
     container_name: vemitiendabackend-nginx
+    restart: unless-stopped
     ports:
       - 80:80
       - 443:443
@@ -68,6 +70,7 @@ services:
   certbot:
     image: certbot/certbot
     container_name: vemitiendabackend-certbot
+    restart: unless-stopped
     volumes:
       - /etc/letsencrypt:/etc/letsencrypt
       - acme-challenge:/var/www/html
