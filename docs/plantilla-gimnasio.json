@@ -1,0 +1,904 @@
+{
+    "sections": [
+        {
+            "group": "negocio",
+            "title": "1. Situación Actual y Dolores",
+            "fields": [
+                {
+                    "key": "current_system",
+                    "type": "select",
+                    "label": "¿Cómo gestionan el gimnasio actualmente?",
+                    "options": {
+                        "excel": "Excel / Google Sheets",
+                        "nuevo": "Gimnasio nuevo (aún no opera)",
+                        "cuaderno": "Cuaderno / papel",
+                        "software_nube": "Software en la nube (SaaS)",
+                        "software_local": "Software local / de escritorio"
+                    }
+                },
+                {
+                    "key": "current_system_details",
+                    "type": "text",
+                    "label": "Nombre del sistema actual",
+                    "visible_if": {
+                        "in": [
+                            "software_local",
+                            "software_nube"
+                        ],
+                        "field": "current_system"
+                    },
+                    "placeholder": "Ej. GymMaster, Trainingym, sistema propio..."
+                },
+                {
+                    "key": "current_monthly_cost",
+                    "type": "text",
+                    "label": "Costo mensual actual del sistema/herramientas",
+                    "visible_if": {
+                        "in": [
+                            "software_local",
+                            "software_nube"
+                        ],
+                        "field": "current_system"
+                    },
+                    "placeholder": "Ej. $40/mes o $0"
+                },
+                {
+                    "key": "main_pain_points",
+                    "type": "checkbox_list",
+                    "label": "Principales problemas / dolores actuales",
+                    "options": {
+                        "morosidad": "Miembros vencidos que siguen entrando sin pagar",
+                        "comisiones": "Cálculo manual de comisiones de entrenadores",
+                        "sin_reportes": "Falta de reportes gerenciales en tiempo real",
+                        "agenda_clases": "Desorden en cupos de clases grupales",
+                        "perdida_socios": "Falta de seguimiento y renovación de membresías",
+                        "colas_recepcion": "Colas lentas en recepción / check-in manual",
+                        "descontrol_caja": "Descontrol en caja / cuadre diario",
+                        "verificacion_pagos": "Verificación manual de Pago Móvil / transferencias"
+                    }
+                },
+                {
+                    "key": "primary_goal",
+                    "type": "textarea",
+                    "label": "Objetivo principal del nuevo sistema",
+                    "placeholder": "Describe qué éxito espera lograr el cliente en los primeros 90 días..."
+                },
+                {
+                    "key": "target_launch_date",
+                    "type": "date",
+                    "label": "Fecha deseada de arranque"
+                }
+            ],
+            "description": "Herramientas actuales, costos, dolores principales y metas del proyecto."
+        },
+        {
+            "group": "negocio",
+            "title": "2. Datos del Gimnasio y Operación",
+            "fields": [
+                {
+                    "key": "branches_count",
+                    "type": "select",
+                    "label": "Cantidad de sedes / sucursales",
+                    "options": {
+                        "1": "1 sede",
+                        "2_3": "2 a 3 sedes",
+                        "4_plus": "4 o más sedes / franquicia"
+                    },
+                    "complexity_weights": {
+                        "1": 0,
+                        "2_3": 3,
+                        "4_plus": 6
+                    }
+                },
+                {
+                    "key": "active_members",
+                    "type": "number",
+                    "label": "Miembros activos aproximados",
+                    "placeholder": "Ej. 350",
+                    "complexity_ranges": [
+                        [
+                            0,
+                            0
+                        ],
+                        [
+                            300,
+                            1
+                        ],
+                        [
+                            800,
+                            2
+                        ],
+                        [
+                            2000,
+                            4
+                        ]
+                    ]
+                },
+                {
+                    "key": "historical_members",
+                    "type": "number",
+                    "label": "Base histórica de miembros (activos + inactivos)",
+                    "placeholder": "Ej. 1500",
+                    "complexity_ranges": [
+                        [
+                            0,
+                            0
+                        ],
+                        [
+                            1000,
+                            1
+                        ],
+                        [
+                            5000,
+                            2
+                        ]
+                    ]
+                },
+                {
+                    "key": "max_capacity",
+                    "type": "number",
+                    "label": "Aforo máximo simultáneo",
+                    "placeholder": "Ej. 80"
+                },
+                {
+                    "key": "reception_staff_count",
+                    "type": "number",
+                    "label": "Personal de recepción / caja",
+                    "placeholder": "Ej. 3"
+                },
+                {
+                    "key": "reception_points",
+                    "type": "number",
+                    "label": "Puntos de recepción / cajas simultáneas",
+                    "placeholder": "Ej. 1"
+                },
+                {
+                    "key": "trainers_count",
+                    "type": "number",
+                    "label": "Cantidad de entrenadores / instructores",
+                    "placeholder": "Ej. 8"
+                },
+                {
+                    "key": "operating_hours",
+                    "type": "text",
+                    "label": "Horarios de operación",
+                    "placeholder": "Ej. Lun-Vie 6:00am - 10:00pm, Sáb 7:00am - 4:00pm"
+                },
+                {
+                    "key": "internet_quality",
+                    "type": "radio",
+                    "label": "Conectividad e infraestructura del local",
+                    "options": {
+                        "estable": "Estable (fibra / buena conexión)",
+                        "inestable": "Inestable o con cortes frecuentes",
+                        "sin_respaldo": "Sin respaldo eléctrico (planta / UPS)"
+                    }
+                },
+                {
+                    "key": "minors_policy",
+                    "type": "radio",
+                    "label": "¿Atienden menores de edad?",
+                    "options": {
+                        "no": "No atienden menores",
+                        "si_representante": "Sí, con representante / pagador responsable"
+                    },
+                    "complexity_weights": {
+                        "si_representante": 1
+                    }
+                },
+                {
+                    "key": "disciplines",
+                    "type": "checkbox_list",
+                    "label": "Disciplinas y áreas del gimnasio",
+                    "options": {
+                        "cardio": "Cardio",
+                        "crossfit": "CrossFit / Funcional",
+                        "natacion": "Natación / Piscina",
+                        "nutricion": "Nutrición / Evaluación física",
+                        "musculacion": "Musculación / Pesas",
+                        "artes_marciales": "Artes marciales / Boxeo",
+                        "clases_grupales": "Clases grupales (Zumba, Spinning, Pilates, etc.)",
+                        "personal_training": "Entrenamiento personalizado"
+                    },
+                    "complexity_weights": {
+                        "crossfit": 1,
+                        "nutricion": 2,
+                        "clases_grupales": 2,
+                        "personal_training": 2
+                    }
+                }
+            ],
+            "description": "Volumen actual, sedes, personal, infraestructura y disciplinas ofrecidas."
+        },
+        {
+            "group": "miembros",
+            "title": "3. Gestión de Miembros y Membresías",
+            "fields": [
+                {
+                    "key": "membership_types",
+                    "type": "checkbox_list",
+                    "label": "Tipos de planes / membresías",
+                    "options": {
+                        "anual": "Anual",
+                        "diario": "Pase diario / visita",
+                        "mensual": "Mensual",
+                        "paquete_clases": "Paquete por cantidad de sesiones/clases",
+                        "familiar_pareja": "Plan pareja / familiar / corporativo",
+                        "semanal_quincenal": "Semanal / Quincenal",
+                        "horario_restringido": "Planes con horario restringido (ej. solo mañana)",
+                        "trimestral_semestral": "Trimestral / Semestral"
+                    },
+                    "complexity_weights": {
+                        "paquete_clases": 2,
+                        "familiar_pareja": 2,
+                        "horario_restringido": 2
+                    }
+                },
+                {
+                    "key": "enrollment_fee",
+                    "type": "radio",
+                    "label": "¿Cobran matrícula / inscripción inicial?",
+                    "options": {
+                        "no": "No cobran matrícula",
+                        "si": "Sí, siempre o según promoción"
+                    }
+                },
+                {
+                    "key": "membership_freeze",
+                    "type": "radio",
+                    "label": "¿Permiten congelar / pausar membresías?",
+                    "options": {
+                        "no": "No se permite",
+                        "manual": "Sí, con aprobación manual en recepción",
+                        "reglas_auto": "Sí, con reglas automáticas (ej. máx. días al año)"
+                    },
+                    "complexity_weights": {
+                        "manual": 1,
+                        "reglas_auto": 2
+                    }
+                },
+                {
+                    "key": "auto_reminders",
+                    "type": "checkbox_list",
+                    "label": "Recordatorios automáticos deseados",
+                    "options": {
+                        "sms": "SMS",
+                        "push": "Notificación Push en App",
+                        "email": "Correo electrónico",
+                        "whatsapp": "WhatsApp (vencimiento, bienvenida, cumpleaños)"
+                    },
+                    "complexity_weights": {
+                        "sms": 2,
+                        "push": 3,
+                        "email": 1,
+                        "whatsapp": 3
+                    }
+                },
+                {
+                    "key": "member_profile_features",
+                    "type": "checkbox_list",
+                    "label": "Datos adicionales en la ficha del miembro",
+                    "options": {
+                        "foto": "Foto del miembro desde webcam/móvil",
+                        "documentos": "Adjuntar cédula / certificado médico",
+                        "ficha_medica": "Ficha médica / antecedentes y contacto de emergencia",
+                        "contrato_digital": "Firma de contrato / exoneración digital"
+                    },
+                    "complexity_weights": {
+                        "ficha_medica": 1,
+                        "contrato_digital": 2
+                    }
+                },
+                {
+                    "key": "sales_and_retention",
+                    "type": "checkbox_list",
+                    "label": "Ventas y retención",
+                    "options": {
+                        "referidos": "Programa de referidos",
+                        "prospectos": "Seguimiento de prospectos (leads)",
+                        "pase_prueba": "Pases de prueba / día gratis",
+                        "promociones": "Cupones, promociones y descuentos",
+                        "reactivacion": "Campañas para reactivar miembros inactivos"
+                    },
+                    "complexity_weights": {
+                        "referidos": 2,
+                        "prospectos": 2,
+                        "promociones": 1,
+                        "reactivacion": 2
+                    }
+                }
+            ],
+            "description": "Reglas de planes, inscripciones, pausas, ventas y comunicaciones automáticas."
+        },
+        {
+            "group": "miembros",
+            "title": "4. Control de Acceso y Hardware",
+            "fields": [
+                {
+                    "key": "access_control_method",
+                    "type": "checkbox_list",
+                    "label": "Método de control de acceso actual o deseado",
+                    "options": {
+                        "qr": "Código QR (desde teléfono o carnet)",
+                        "rfid": "Tarjeta / pulsera RFID",
+                        "facial": "Reconocimiento facial",
+                        "huella": "Lector biométrico de huella",
+                        "manual": "Validación manual por nombre / cédula en recepción",
+                        "torniquete": "Integración con torniquete o puerta magnética"
+                    },
+                    "complexity_weights": {
+                        "qr": 2,
+                        "rfid": 3,
+                        "facial": 5,
+                        "huella": 4,
+                        "torniquete": 5
+                    }
+                },
+                {
+                    "key": "existing_hardware",
+                    "type": "textarea",
+                    "label": "Hardware existente (marca, modelo, cantidad)",
+                    "visible_if": {
+                        "in": [
+                            "qr",
+                            "rfid",
+                            "huella",
+                            "facial",
+                            "torniquete"
+                        ],
+                        "field": "access_control_method"
+                    },
+                    "placeholder": "Ej. Torniquete ZKTeco TS1000 Pro, lector facial Hikvision, impresora térmica 80mm..."
+                },
+                {
+                    "key": "hardware_provider",
+                    "type": "radio",
+                    "label": "Compra del hardware",
+                    "options": {
+                        "cliente": "Lo compra el cliente",
+                        "nosotros": "Lo proveemos nosotros (cotizar aparte)",
+                        "ya_tiene": "Ya lo tiene instalado"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "rfid",
+                            "huella",
+                            "facial",
+                            "torniquete"
+                        ],
+                        "field": "access_control_method"
+                    }
+                },
+                {
+                    "key": "block_overdue_members",
+                    "type": "radio",
+                    "label": "Bloqueo automático a miembros morosos",
+                    "options": {
+                        "alerta": "Solo alerta visual/sonora en recepción",
+                        "gracia": "Permitir días de gracia configurables",
+                        "estricto": "Bloqueo estricto el día de vencimiento"
+                    },
+                    "complexity_weights": {
+                        "gracia": 1,
+                        "estricto": 1
+                    }
+                },
+                {
+                    "key": "capacity_control",
+                    "type": "radio",
+                    "label": "¿Requiere control de aforo en tiempo real (entrada y salida)?",
+                    "options": {
+                        "no": "Solo registrar entradas",
+                        "si": "Sí, registrar entrada y salida para aforo exacto"
+                    },
+                    "complexity_weights": {
+                        "si": 2
+                    }
+                },
+                {
+                    "key": "reception_equipment",
+                    "type": "checkbox_list",
+                    "label": "Equipos en recepción",
+                    "options": {
+                        "pc": "PC / laptop",
+                        "tablet": "Tablet",
+                        "ninguno": "Aún no tiene equipos",
+                        "lector_qr": "Lector de código QR/barras",
+                        "impresora_termica": "Impresora térmica"
+                    }
+                }
+            ],
+            "description": "Validación de entrada, torniquetes, biometría, equipos y control de aforo."
+        },
+        {
+            "group": "cobros",
+            "title": "5. Cobros, Caja y Facturación",
+            "fields": [
+                {
+                    "key": "payment_methods",
+                    "type": "checkbox_list",
+                    "label": "Métodos de pago aceptados",
+                    "options": {
+                        "zelle": "Zelle / Binance / PayPal",
+                        "pago_movil": "Pago Móvil",
+                        "pos_tarjeta": "Punto de venta / Tarjeta débito-crédito",
+                        "efectivo_usd": "Efectivo USD / divisas",
+                        "transferencia": "Transferencia bancaria",
+                        "efectivo_local": "Efectivo moneda local",
+                        "pasarela_online": "Pasarela online (Stripe / MercadoPago / Cashea)"
+                    },
+                    "complexity_weights": {
+                        "pasarela_online": 4
+                    }
+                },
+                {
+                    "key": "payment_verification",
+                    "type": "radio",
+                    "label": "Verificación de Pago Móvil / transferencias",
+                    "options": {
+                        "manual": "Manual (revisan el banco)",
+                        "capture": "El miembro sube comprobante y recepción aprueba",
+                        "automatica": "Automática (conciliación con el banco)"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "pago_movil",
+                            "transferencia"
+                        ],
+                        "field": "payment_methods"
+                    },
+                    "complexity_weights": {
+                        "capture": 2,
+                        "automatica": 5
+                    }
+                },
+                {
+                    "key": "recurring_billing",
+                    "type": "radio",
+                    "label": "¿Requiere cobros recurrentes automáticos con tarjeta?",
+                    "options": {
+                        "no": "No, el miembro paga al renovar",
+                        "si": "Sí, cargo automático mensual"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "pos_tarjeta",
+                            "pasarela_online"
+                        ],
+                        "field": "payment_methods"
+                    },
+                    "complexity_weights": {
+                        "si": 4
+                    }
+                },
+                {
+                    "key": "pricing_currency",
+                    "type": "radio",
+                    "label": "Moneda de los precios",
+                    "options": {
+                        "bs": "Precios en Bs",
+                        "usd": "Precios en USD, cobro en Bs a tasa",
+                        "mixto": "Mixto"
+                    },
+                    "complexity_weights": {
+                        "usd": 1,
+                        "mixto": 2
+                    }
+                },
+                {
+                    "key": "exchange_rate_source",
+                    "type": "radio",
+                    "label": "Tasa de cambio",
+                    "options": {
+                        "ambas": "BCV con opción de ajuste manual",
+                        "manual": "Manual (la carga el dueño)",
+                        "bcv_auto": "BCV automática"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "usd",
+                            "mixto"
+                        ],
+                        "field": "pricing_currency"
+                    },
+                    "complexity_weights": {
+                        "ambas": 2,
+                        "bcv_auto": 1
+                    }
+                },
+                {
+                    "key": "igtf",
+                    "type": "radio",
+                    "label": "¿Aplican IGTF (3%) a pagos en divisas?",
+                    "options": {
+                        "no": "No",
+                        "si": "Sí",
+                        "no_sabe": "No sabe"
+                    },
+                    "complexity_weights": {
+                        "si": 1
+                    }
+                },
+                {
+                    "key": "partial_payments",
+                    "type": "checkbox_list",
+                    "label": "¿Aceptan abonos / pagos parciales o multimoneda?",
+                    "options": {
+                        "abonos": "Abonos / pagos parciales de membresía",
+                        "multimoneda": "Pagos mixtos en multimoneda (Bs + USD con tasa BCV)"
+                    },
+                    "complexity_weights": {
+                        "abonos": 2,
+                        "multimoneda": 2
+                    }
+                },
+                {
+                    "key": "cash_register_and_billing",
+                    "type": "checkbox_list",
+                    "label": "Funciones de caja, facturación y egresos",
+                    "options": {
+                        "egresos": "Registro de gastos / egresos operativos",
+                        "cierre_caja": "Apertura y cierre de caja por turno/cajero",
+                        "recibo_termico": "Impresión de recibos en impresora térmica / WhatsApp",
+                        "facturacion_fiscal": "Facturación fiscal / electrónica (impresora fiscal o API)",
+                        "comisiones_entrenadores": "Cálculo de comisiones y nómina de entrenadores"
+                    },
+                    "complexity_weights": {
+                        "egresos": 1,
+                        "cierre_caja": 1,
+                        "facturacion_fiscal": 5,
+                        "comisiones_entrenadores": 3
+                    }
+                },
+                {
+                    "key": "fiscal_method",
+                    "type": "radio",
+                    "label": "Método de facturación fiscal",
+                    "options": {
+                        "no_aplica": "No facturan fiscalmente",
+                        "por_definir": "Por definir",
+                        "maquina_fiscal": "Máquina / impresora fiscal",
+                        "imprenta_digital": "Imprenta digital / proveedor autorizado SENIAT"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "facturacion_fiscal"
+                        ],
+                        "field": "cash_register_and_billing"
+                    },
+                    "complexity_weights": {
+                        "por_definir": 2,
+                        "maquina_fiscal": 4,
+                        "imprenta_digital": 4
+                    }
+                },
+                {
+                    "key": "fiscal_provider",
+                    "type": "text",
+                    "label": "Marca / proveedor fiscal (si existe)",
+                    "visible_if": {
+                        "in": [
+                            "facturacion_fiscal"
+                        ],
+                        "field": "cash_register_and_billing"
+                    },
+                    "placeholder": "Ej. The Factory HKA, Bixolon, proveedor X..."
+                }
+            ],
+            "description": "Métodos de pago, verificación, moneda, caja diaria y facturación fiscal."
+        },
+        {
+            "group": "servicios",
+            "title": "6. Clases Grupales, Entrenadores y Rutinas",
+            "fields": [
+                {
+                    "key": "group_classes_features",
+                    "type": "checkbox_list",
+                    "label": "Gestión de clases grupales",
+                    "options": {
+                        "lista_espera": "Lista de espera automática",
+                        "reservas_cupo": "Reserva de clases con cupo máximo",
+                        "check_in_clase": "Control de asistencia por clase desde el móvil del instructor",
+                        "penalizaciones": "Penalización por inasistencia / cancelación tardía"
+                    },
+                    "complexity_weights": {
+                        "lista_espera": 2,
+                        "reservas_cupo": 2,
+                        "penalizaciones": 2
+                    }
+                },
+                {
+                    "key": "trainers_and_routines",
+                    "type": "checkbox_list",
+                    "label": "Entrenadores, rutinas y seguimiento físico",
+                    "options": {
+                        "rutinas": "Asignación de rutinas de entrenamiento (con ejercicios/videos)",
+                        "agenda_pt": "Agenda de citas con personal trainers",
+                        "medidas_fisicas": "Seguimiento físico (peso, IMC, medidas, fotos de progreso)"
+                    },
+                    "complexity_weights": {
+                        "rutinas": 3,
+                        "agenda_pt": 2,
+                        "medidas_fisicas": 2
+                    }
+                },
+                {
+                    "key": "staff_management",
+                    "type": "checkbox_list",
+                    "label": "Gestión del personal",
+                    "options": {
+                        "nomina": "Cálculo de pagos / nómina",
+                        "turnos": "Turnos y horarios del personal",
+                        "asistencia_personal": "Control de asistencia de empleados"
+                    },
+                    "complexity_weights": {
+                        "nomina": 3,
+                        "turnos": 1,
+                        "asistencia_personal": 2
+                    }
+                }
+            ],
+            "description": "Reservas con cupo, agenda de entrenadores, seguimiento físico y personal."
+        },
+        {
+            "group": "servicios",
+            "title": "7. Punto de Venta (POS) e Inventario",
+            "fields": [
+                {
+                    "key": "sells_products",
+                    "type": "radio",
+                    "label": "¿Venden productos o servicios adicionales?",
+                    "options": {
+                        "no": "No",
+                        "si": "Sí"
+                    }
+                },
+                {
+                    "key": "pos_products",
+                    "type": "checkbox_list",
+                    "label": "Productos o servicios vendidos en el gimnasio",
+                    "options": {
+                        "ropa": "Ropa deportiva y accesorios (guantes, termos)",
+                        "bebidas": "Agua, bebidas hidratantes y café",
+                        "suplementos": "Suplementos, proteínas y snacks",
+                        "lockers_toallas": "Alquiler de lockers / toallas"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "si"
+                        ],
+                        "field": "sells_products"
+                    },
+                    "complexity_weights": {
+                        "ropa": 1,
+                        "bebidas": 1,
+                        "suplementos": 1,
+                        "lockers_toallas": 1
+                    }
+                },
+                {
+                    "key": "inventory_control",
+                    "type": "radio",
+                    "label": "Nivel de control de inventario requerido",
+                    "options": {
+                        "basico": "Stock básico, entradas/salidas y alertas de stock mínimo",
+                        "ninguno": "No requiere inventario",
+                        "avanzado": "Inventario completo con proveedores, costos y vencimientos"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "si"
+                        ],
+                        "field": "sells_products"
+                    },
+                    "complexity_weights": {
+                        "basico": 2,
+                        "avanzado": 4
+                    }
+                }
+            ],
+            "description": "Venta de productos en recepción, stock y servicios complementarios."
+        },
+        {
+            "group": "plataformas",
+            "title": "8. Plataformas, Integraciones y Reportes",
+            "fields": [
+                {
+                    "key": "platforms_required",
+                    "type": "checkbox_list",
+                    "label": "Plataformas requeridas",
+                    "options": {
+                        "web_admin": "Panel web administrativo y recepción",
+                        "app_nativa": "App móvil nativa para miembros (Android + iOS en tiendas)",
+                        "pwa_miembros": "Portal web / PWA para miembros (sin tiendas)",
+                        "autoinscripcion": "Portal público de autoinscripción y pagos online"
+                    },
+                    "complexity_weights": {
+                        "web_admin": 1,
+                        "app_nativa": 7,
+                        "pwa_miembros": 3,
+                        "autoinscripcion": 3
+                    }
+                },
+                {
+                    "key": "branded_app",
+                    "type": "radio",
+                    "label": "App con marca propia del gimnasio",
+                    "options": {
+                        "no": "No es necesario",
+                        "si": "Sí, con su logo y nombre en las tiendas"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "pwa_miembros",
+                            "app_nativa"
+                        ],
+                        "field": "platforms_required"
+                    },
+                    "complexity_weights": {
+                        "si": 3
+                    }
+                },
+                {
+                    "key": "integrations_and_tech",
+                    "type": "checkbox_list",
+                    "label": "Integraciones y requisitos técnicos",
+                    "options": {
+                        "contabilidad": "Exportación a contabilidad / contador",
+                        "modo_offline": "Modo offline / respaldo si se cae internet",
+                        "multi_sucursal": "Gestión multi-sucursal consolidada",
+                        "roles_permisos": "Roles y permisos granulares (dueño, gerente, recepcionista, entrenador)",
+                        "migracion_datos": "Migración de miembros desde Excel / base de datos anterior",
+                        "whatsapp_business": "Integración con WhatsApp Business API"
+                    },
+                    "complexity_weights": {
+                        "contabilidad": 2,
+                        "modo_offline": 5,
+                        "multi_sucursal": 4,
+                        "roles_permisos": 1,
+                        "migracion_datos": 2,
+                        "whatsapp_business": 3
+                    }
+                },
+                {
+                    "key": "migration_source",
+                    "type": "text",
+                    "label": "Origen y volumen de datos a migrar",
+                    "visible_if": {
+                        "in": [
+                            "migracion_datos"
+                        ],
+                        "field": "integrations_and_tech"
+                    },
+                    "placeholder": "Ej. Excel con 1.200 miembros, sin fotos"
+                },
+                {
+                    "key": "reports_needed",
+                    "type": "checkbox_list",
+                    "label": "Reportes gerenciales necesarios",
+                    "options": {
+                        "ingresos": "Ingresos por día / plan / método de pago",
+                        "morosidad": "Morosidad y vencimientos próximos",
+                        "retencion": "Retención y bajas",
+                        "asistencia": "Asistencia y horas pico",
+                        "ventas_pos": "Ventas POS e inventario",
+                        "entrenadores": "Desempeño de entrenadores"
+                    },
+                    "complexity_weights": {
+                        "ingresos": 1,
+                        "morosidad": 1,
+                        "retencion": 1,
+                        "asistencia": 1,
+                        "ventas_pos": 1,
+                        "entrenadores": 1
+                    }
+                }
+            ],
+            "description": "Web, app móvil, integraciones, reportes gerenciales y migración de datos."
+        },
+        {
+            "group": "plataformas",
+            "title": "9. Presupuesto y Decisión",
+            "fields": [
+                {
+                    "key": "commercial_model",
+                    "type": "radio",
+                    "label": "Modelo comercial preferido",
+                    "options": {
+                        "saas": "Suscripción mensual (SaaS)",
+                        "medida": "Desarrollo a medida (pago único / licencia propia)",
+                        "hibrido": "Implementación inicial + mensualidad de soporte/hosting"
+                    }
+                },
+                {
+                    "key": "budget_range",
+                    "type": "select",
+                    "label": "Rango de presupuesto estimado",
+                    "options": {
+                        "1000_3000": "$1,000 – $3,000",
+                        "3000_7000": "$3,000 – $7,000",
+                        "mas_15000": "Más de $15,000",
+                        "menos_500": "Menos de $500",
+                        "7000_15000": "$7,000 – $15,000",
+                        "menos_1000": "$500 – $1,000",
+                        "por_definir": "Por definir según propuesta"
+                    }
+                },
+                {
+                    "key": "monthly_budget",
+                    "type": "select",
+                    "label": "Mensualidad dispuesta a pagar (soporte / SaaS)",
+                    "options": {
+                        "30_60": "$30 – $60",
+                        "60_120": "$60 – $120",
+                        "mas_120": "Más de $120",
+                        "menos_30": "Menos de $30",
+                        "por_definir": "Por definir"
+                    },
+                    "visible_if": {
+                        "in": [
+                            "saas",
+                            "hibrido"
+                        ],
+                        "field": "commercial_model"
+                    }
+                },
+                {
+                    "key": "delivery_approach",
+                    "type": "radio",
+                    "label": "Enfoque de entrega preferido",
+                    "options": {
+                        "completo": "Sistema completo llave en mano",
+                        "mvp_fases": "MVP rápido por fases (arrancar con lo esencial)"
+                    }
+                },
+                {
+                    "key": "training_and_support",
+                    "type": "checkbox_list",
+                    "label": "Capacitación y soporte esperado",
+                    "options": {
+                        "hosting_incluido": "Servidor / hosting y respaldos incluidos",
+                        "soporte_whatsapp": "Soporte continuo por WhatsApp",
+                        "capacitacion_remota": "Capacitación remota + videos",
+                        "capacitacion_presencial": "Capacitación presencial al personal"
+                    }
+                },
+                {
+                    "key": "decision_maker",
+                    "type": "text",
+                    "label": "¿Quién toma la decisión final?",
+                    "placeholder": "Ej. El dueño junto a su socio"
+                },
+                {
+                    "key": "competing_quotes",
+                    "type": "radio",
+                    "label": "¿Tiene otras cotizaciones?",
+                    "options": {
+                        "no": "No",
+                        "si": "Sí",
+                        "evaluando": "Está evaluando opciones"
+                    }
+                },
+                {
+                    "key": "competitor_details",
+                    "type": "text",
+                    "label": "Competidores / precios que le ofrecieron",
+                    "visible_if": {
+                        "in": [
+                            "si",
+                            "evaluando"
+                        ],
+                        "field": "competing_quotes"
+                    }
+                },
+                {
+                    "key": "client_extra_notes",
+                    "type": "textarea",
+                    "label": "Comentarios adicionales del cliente",
+                    "placeholder": "Cualquier requerimiento especial, objeciones o detalles relevantes de la reunión..."
+                }
+            ],
+            "description": "Expectativa de inversión, mensualidad, competencia y toma de decisión."
+        }
+    ]
+}
