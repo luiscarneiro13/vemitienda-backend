@@ -13,6 +13,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Support\Icons\Heroicon;
 
@@ -80,9 +81,10 @@ class SurveySchemaBuilder
     }
 
     /**
+     * @param  array<int, mixed>  $appendToLastStep
      * @return array<int, Step>
      */
-    public static function buildWizardSteps(?ClientSurveyTemplate $template): array
+    public static function buildWizardSteps(?ClientSurveyTemplate $template, array $appendToLastStep = []): array
     {
         if (! $template || ! is_array($template->schema)) {
             return [];
@@ -139,7 +141,12 @@ class SurveySchemaBuilder
                 $section->description((string) $sectionData['description']);
             }
 
+            $groupKey = isset($sectionData['group']) && trim((string) $sectionData['group']) !== ''
+                ? trim((string) $sectionData['group'])
+                : null;
+
             $builtSections[] = [
+                'group' => $groupKey,
                 'raw_title' => $rawTitle,
                 'section' => $section,
             ];
@@ -149,62 +156,124 @@ class SurveySchemaBuilder
             return [];
         }
 
-        if (count($builtSections) <= 4) {
-            $steps = [];
-
-            foreach ($builtSections as $index => $item) {
-                $steps[] = Step::make(self::resolveStepLabel($item['raw_title']))
-                    ->icon(self::resolveStepIcon($item['raw_title'], $index))
-                    ->schema([$item['section']]);
+        $hasGroups = false;
+        foreach ($builtSections as $item) {
+            if ($item['group'] !== null) {
+                $hasGroups = true;
+                break;
             }
-
-            return $steps;
         }
 
-        $groups = [
-            [
-                'label' => 'Operación',
-                'icon' => Heroicon::OutlinedBuildingStorefront,
-                'sections' => [],
-            ],
-            [
-                'label' => 'Socios y Acceso',
-                'icon' => Heroicon::OutlinedFingerPrint,
-                'sections' => [],
-            ],
-            [
-                'label' => 'Cobros y Servicios',
-                'icon' => Heroicon::OutlinedBanknotes,
-                'sections' => [],
-            ],
-            [
-                'label' => 'Tecnología y Costos',
-                'icon' => Heroicon::OutlinedCpuChip,
-                'sections' => [],
-            ],
-        ];
+        $stepDefinitions = [];
 
-        foreach ($builtSections as $index => $item) {
-            $groupIndex = match (true) {
-                $index <= 1 => 0,
-                $index <= 3 => 1,
-                $index <= 6 => 2,
-                default => 3,
-            };
+        if ($hasGroups) {
+            $groupMeta = [
+                'negocio' => [
+                    'label' => 'Negocio y dolores',
+                    'icon' => Heroicon::OutlinedBuildingStorefront,
+                ],
+                'miembros' => [
+                    'label' => 'Miembros y acceso',
+                    'icon' => Heroicon::OutlinedFingerPrint,
+                ],
+                'cobros' => [
+                    'label' => 'Cobros y caja',
+                    'icon' => Heroicon::OutlinedBanknotes,
+                ],
+                'servicios' => [
+                    'label' => 'Servicios',
+                    'icon' => Heroicon::OutlinedCalendarDays,
+                ],
+                'plataformas' => [
+                    'label' => 'Plataformas y cierre',
+                    'icon' => Heroicon::OutlinedDevicePhoneMobile,
+                ],
+            ];
 
-            $groups[$groupIndex]['sections'][] = $item['section'];
+            $grouped = [];
+
+            foreach ($builtSections as $index => $item) {
+                $groupKey = $item['group'] ?? ('_ungrouped_' . $index);
+
+                if (! isset($grouped[$groupKey])) {
+                    $meta = $groupMeta[$groupKey] ?? [
+                        'label' => self::resolveStepLabel($item['raw_title']),
+                        'icon' => self::resolveStepIcon($item['raw_title'], $index),
+                    ];
+
+                    $grouped[$groupKey] = [
+                        'label' => $meta['label'],
+                        'icon' => $meta['icon'],
+                        'sections' => [],
+                    ];
+                }
+
+                $grouped[$groupKey]['sections'][] = $item['section'];
+            }
+
+            $stepDefinitions = array_values($grouped);
+        } elseif (count($builtSections) <= 4) {
+            foreach ($builtSections as $index => $item) {
+                $stepDefinitions[] = [
+                    'label' => self::resolveStepLabel($item['raw_title']),
+                    'icon' => self::resolveStepIcon($item['raw_title'], $index),
+                    'sections' => [$item['section']],
+                ];
+            }
+        } else {
+            $groups = [
+                [
+                    'label' => 'Operación',
+                    'icon' => Heroicon::OutlinedBuildingStorefront,
+                    'sections' => [],
+                ],
+                [
+                    'label' => 'Socios y Acceso',
+                    'icon' => Heroicon::OutlinedFingerPrint,
+                    'sections' => [],
+                ],
+                [
+                    'label' => 'Cobros y Servicios',
+                    'icon' => Heroicon::OutlinedBanknotes,
+                    'sections' => [],
+                ],
+                [
+                    'label' => 'Tecnología y Costos',
+                    'icon' => Heroicon::OutlinedCpuChip,
+                    'sections' => [],
+                ],
+            ];
+
+            foreach ($builtSections as $index => $item) {
+                $groupIndex = match (true) {
+                    $index <= 1 => 0,
+                    $index <= 3 => 1,
+                    $index <= 6 => 2,
+                    default => 3,
+                };
+
+                $groups[$groupIndex]['sections'][] = $item['section'];
+            }
+
+            $stepDefinitions = array_values(array_filter(
+                $groups,
+                static fn (array $group): bool => $group['sections'] !== []
+            ));
         }
 
         $steps = [];
+        $lastIndex = count($stepDefinitions) - 1;
 
-        foreach ($groups as $group) {
-            if ($group['sections'] === []) {
-                continue;
+        foreach ($stepDefinitions as $index => $definition) {
+            $sections = $definition['sections'];
+
+            if ($index === $lastIndex && $appendToLastStep !== []) {
+                $sections = array_merge($sections, $appendToLastStep);
             }
 
-            $steps[] = Step::make($group['label'])
-                ->icon($group['icon'])
-                ->schema($group['sections']);
+            $steps[] = Step::make($definition['label'])
+                ->icon($definition['icon'])
+                ->schema($sections);
         }
 
         return $steps;
@@ -351,6 +420,31 @@ class SurveySchemaBuilder
             $component->required();
         }
 
+        if (isset($question['visible_if']) && is_array($question['visible_if']) && method_exists($component, 'visible')) {
+            $targetField = (string) ($question['visible_if']['field'] ?? '');
+            $allowedValues = $question['visible_if']['in'] ?? [];
+
+            if ($targetField !== '' && is_array($allowedValues) && $allowedValues !== []) {
+                $allowedStrings = array_map('strval', $allowedValues);
+
+                $component->visible(static function (Get $get) use ($targetField, $allowedStrings): bool {
+                    $currentValue = $get('answers.' . $targetField);
+
+                    if ($currentValue === null || $currentValue === '' || $currentValue === []) {
+                        return false;
+                    }
+
+                    if (is_array($currentValue)) {
+                        $currentStrings = array_map('strval', $currentValue);
+
+                        return count(array_intersect($currentStrings, $allowedStrings)) > 0;
+                    }
+
+                    return in_array((string) $currentValue, $allowedStrings, true);
+                });
+            }
+        }
+
         return $component;
     }
 
@@ -394,9 +488,30 @@ class SurveySchemaBuilder
                     continue;
                 }
 
+                $complexityRanges = $question['complexity_ranges'] ?? null;
                 $optionWeights = $question['complexity_weights'] ?? null;
 
-                if (is_array($optionWeights)) {
+                if (is_array($complexityRanges) && is_numeric($value)) {
+                    $numericValue = (float) $value;
+                    $matchedWeight = 0;
+                    $highestMin = null;
+
+                    foreach ($complexityRanges as $range) {
+                        if (! is_array($range) || count($range) < 2) {
+                            continue;
+                        }
+
+                        $min = (float) $range[0];
+                        $weight = (int) $range[1];
+
+                        if ($numericValue >= $min && ($highestMin === null || $min > $highestMin)) {
+                            $highestMin = $min;
+                            $matchedWeight = $weight;
+                        }
+                    }
+
+                    $score += $matchedWeight;
+                } elseif (is_array($optionWeights)) {
                     if (is_array($value)) {
                         foreach ($value as $selected) {
                             $selectedKey = (string) $selected;

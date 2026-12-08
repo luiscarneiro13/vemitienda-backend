@@ -126,24 +126,20 @@ class ClientSurveyForm
                                     ]),
                             ]),
 
-                        ...SurveySchemaBuilder::buildWizardSteps($template),
-
-                        Step::make('Cierre')
-                            ->icon(Heroicon::OutlinedClipboardDocumentCheck)
-                            ->schema([
-                                Section::make('Notas Internas para Presupuesto')
-                                    ->description('Observaciones comerciales, riesgos técnicos y estimación preliminar.')
-                                    ->schema([
-                                        Textarea::make('internal_notes')
-                                            ->label('Notas internas para armar presupuesto')
-                                            ->rows(4)
-                                            ->autosize()
-                                            ->placeholder('Observaciones comerciales, riesgos técnicos, estimación preliminar...')
-                                            ->helperText(new \Illuminate\Support\HtmlString('<small>Observaciones comerciales, riesgos técnicos, estimación preliminar...</small>'))
-                                            ->live(debounce: 700)
-                                            ->columnSpanFull(),
-                                    ]),
-                            ]),
+                        ...SurveySchemaBuilder::buildWizardSteps($template, [
+                            Section::make('Notas Internas para Presupuesto')
+                                ->description('Observaciones comerciales, riesgos técnicos y estimación preliminar.')
+                                ->schema([
+                                    Textarea::make('internal_notes')
+                                        ->label('Notas internas para armar presupuesto')
+                                        ->rows(4)
+                                        ->autosize()
+                                        ->placeholder('Observaciones comerciales, riesgos técnicos, estimación preliminar...')
+                                        ->helperText(new \Illuminate\Support\HtmlString('<small>Observaciones comerciales, riesgos técnicos, estimación preliminar...</small>'))
+                                        ->live(debounce: 700)
+                                        ->columnSpanFull(),
+                                ]),
+                        ]),
                     ];
                 })
                     ->skippable()

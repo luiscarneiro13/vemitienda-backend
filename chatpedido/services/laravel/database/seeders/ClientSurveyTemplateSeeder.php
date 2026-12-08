@@ -18,9 +18,72 @@ class ClientSurveyTemplateSeeder extends Seeder
                 'is_active' => true,
                 'schema' => [
                     'sections' => [
+                        // ───────────────────────── 1. Situación actual ─────────────────────────
                         [
-                            'title' => '1. Datos del Gimnasio y Operación',
-                            'description' => 'Volumen actual, sedes, personal y disciplinas ofrecidas.',
+                            'group' => 'negocio',
+                            'title' => '1. Situación Actual y Dolores',
+                            'description' => 'Herramientas actuales, costos, dolores principales y metas del proyecto.',
+                            'fields' => [
+                                [
+                                    'key' => 'current_system',
+                                    'label' => '¿Cómo gestionan el gimnasio actualmente?',
+                                    'type' => 'select',
+                                    'options' => [
+                                        'cuaderno' => 'Cuaderno / papel',
+                                        'excel' => 'Excel / Google Sheets',
+                                        'software_local' => 'Software local / de escritorio',
+                                        'software_nube' => 'Software en la nube (SaaS)',
+                                        'nuevo' => 'Gimnasio nuevo (aún no opera)',
+                                    ],
+                                ],
+                                [
+                                    'key' => 'current_system_details',
+                                    'label' => 'Nombre del sistema actual',
+                                    'type' => 'text',
+                                    'placeholder' => 'Ej. GymMaster, Trainingym, sistema propio...',
+                                    'visible_if' => ['field' => 'current_system', 'in' => ['software_local', 'software_nube']],
+                                ],
+                                [
+                                    'key' => 'current_monthly_cost',
+                                    'label' => 'Costo mensual actual del sistema/herramientas',
+                                    'type' => 'text',
+                                    'placeholder' => 'Ej. $40/mes o $0',
+                                    'visible_if' => ['field' => 'current_system', 'in' => ['software_local', 'software_nube']],
+                                ],
+                                [
+                                    'key' => 'main_pain_points',
+                                    'label' => 'Principales problemas / dolores actuales',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'morosidad' => 'Miembros vencidos que siguen entrando sin pagar',
+                                        'descontrol_caja' => 'Descontrol en caja / cuadre diario',
+                                        'perdida_socios' => 'Falta de seguimiento y renovación de membresías',
+                                        'colas_recepcion' => 'Colas lentas en recepción / check-in manual',
+                                        'agenda_clases' => 'Desorden en cupos de clases grupales',
+                                        'sin_reportes' => 'Falta de reportes gerenciales en tiempo real',
+                                        'comisiones' => 'Cálculo manual de comisiones de entrenadores',
+                                        'verificacion_pagos' => 'Verificación manual de Pago Móvil / transferencias',
+                                    ],
+                                ],
+                                [
+                                    'key' => 'primary_goal',
+                                    'label' => 'Objetivo principal del nuevo sistema',
+                                    'type' => 'textarea',
+                                    'placeholder' => 'Describe qué éxito espera lograr el cliente en los primeros 90 días...',
+                                ],
+                                [
+                                    'key' => 'target_launch_date',
+                                    'label' => 'Fecha deseada de arranque',
+                                    'type' => 'date',
+                                ],
+                            ],
+                        ],
+
+                        // ───────────────────────── 2. Datos del gimnasio ─────────────────────────
+                        [
+                            'group' => 'negocio',
+                            'title' => '2. Datos del Gimnasio y Operación',
+                            'description' => 'Volumen actual, sedes, personal, infraestructura y disciplinas ofrecidas.',
                             'fields' => [
                                 [
                                     'key' => 'branches_count',
@@ -39,15 +102,17 @@ class ClientSurveyTemplateSeeder extends Seeder
                                 ],
                                 [
                                     'key' => 'active_members',
-                                    'label' => 'Socios activos aproximados',
+                                    'label' => 'Miembros activos aproximados',
                                     'type' => 'number',
                                     'placeholder' => 'Ej. 350',
+                                    'complexity_ranges' => [[0, 0], [300, 1], [800, 2], [2000, 4]],
                                 ],
                                 [
                                     'key' => 'historical_members',
-                                    'label' => 'Base histórica de socios (activos + inactivos)',
+                                    'label' => 'Base histórica de miembros (activos + inactivos)',
                                     'type' => 'number',
                                     'placeholder' => 'Ej. 1500',
+                                    'complexity_ranges' => [[0, 0], [1000, 1], [5000, 2]],
                                 ],
                                 [
                                     'key' => 'max_capacity',
@@ -62,6 +127,12 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'placeholder' => 'Ej. 3',
                                 ],
                                 [
+                                    'key' => 'reception_points',
+                                    'label' => 'Puntos de recepción / cajas simultáneas',
+                                    'type' => 'number',
+                                    'placeholder' => 'Ej. 1',
+                                ],
+                                [
                                     'key' => 'trainers_count',
                                     'label' => 'Cantidad de entrenadores / instructores',
                                     'type' => 'number',
@@ -72,6 +143,28 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'label' => 'Horarios de operación',
                                     'type' => 'text',
                                     'placeholder' => 'Ej. Lun-Vie 6:00am - 10:00pm, Sáb 7:00am - 4:00pm',
+                                ],
+                                [
+                                    'key' => 'internet_quality',
+                                    'label' => 'Conectividad e infraestructura del local',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'estable' => 'Estable (fibra / buena conexión)',
+                                        'inestable' => 'Inestable o con cortes frecuentes',
+                                        'sin_respaldo' => 'Sin respaldo eléctrico (planta / UPS)',
+                                    ],
+                                ],
+                                [
+                                    'key' => 'minors_policy',
+                                    'label' => '¿Atienden menores de edad?',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'no' => 'No atienden menores',
+                                        'si_representante' => 'Sí, con representante / pagador responsable',
+                                    ],
+                                    'complexity_weights' => [
+                                        'si_representante' => 1,
+                                    ],
                                 ],
                                 [
                                     'key' => 'disciplines',
@@ -96,58 +189,12 @@ class ClientSurveyTemplateSeeder extends Seeder
                                 ],
                             ],
                         ],
+
+                        // ───────────────────────── 3. Miembros y membresías ─────────────────────────
                         [
-                            'title' => '2. Situación Actual y Objetivos',
-                            'description' => 'Herramientas actuales, dolores principales y metas del proyecto.',
-                            'fields' => [
-                                [
-                                    'key' => 'current_system',
-                                    'label' => '¿Cómo gestionan el gimnasio actualmente?',
-                                    'type' => 'select',
-                                    'options' => [
-                                        'cuaderno' => 'Cuaderno / papel',
-                                        'excel' => 'Excel / Google Sheets',
-                                        'software_local' => 'Software local / de escritorio',
-                                        'software_nube' => 'Software en la nube (SaaS)',
-                                        'nuevo' => 'Gimnasio nuevo (aún no opera)',
-                                    ],
-                                ],
-                                [
-                                    'key' => 'current_system_details',
-                                    'label' => 'Nombre del sistema actual (si aplica)',
-                                    'type' => 'text',
-                                    'placeholder' => 'Ej. GymMaster, Trainingym, Excel propio...',
-                                ],
-                                [
-                                    'key' => 'main_pain_points',
-                                    'label' => 'Principales problemas / dolores actuales',
-                                    'type' => 'checkbox_list',
-                                    'options' => [
-                                        'morosidad' => 'Socios vencidos que siguen entrando sin pagar',
-                                        'descontrol_caja' => 'Descontrol en caja / cuadre diario',
-                                        'perdida_socios' => 'Falta de seguimiento y renovación de membresías',
-                                        'colas_recepcion' => 'Colas lentas en recepción / check-in manual',
-                                        'agenda_clases' => 'Desorden en cupos de clases grupales',
-                                        'sin_reportes' => 'Falta de reportes gerenciales en tiempo real',
-                                        'comisiones' => 'Cálculo manual de comisiones de entrenadores',
-                                    ],
-                                ],
-                                [
-                                    'key' => 'primary_goal',
-                                    'label' => 'Objetivo principal del nuevo sistema',
-                                    'type' => 'textarea',
-                                    'placeholder' => 'Describe qué éxito espera lograr el cliente en los primeros 90 días...',
-                                ],
-                                [
-                                    'key' => 'target_launch_date',
-                                    'label' => 'Fecha deseada de arranque',
-                                    'type' => 'date',
-                                ],
-                            ],
-                        ],
-                        [
-                            'title' => '3. Gestión de Socios y Membresías',
-                            'description' => 'Reglas de planes, inscripciones, pausas y comunicaciones automáticas.',
+                            'group' => 'miembros',
+                            'title' => '3. Gestión de Miembros y Membresías',
+                            'description' => 'Reglas de planes, inscripciones, pausas, ventas y comunicaciones automáticas.',
                             'fields' => [
                                 [
                                     'key' => 'membership_types',
@@ -211,10 +258,10 @@ class ClientSurveyTemplateSeeder extends Seeder
                                 ],
                                 [
                                     'key' => 'member_profile_features',
-                                    'label' => 'Datos adicionales en la ficha del socio',
+                                    'label' => 'Datos adicionales en la ficha del miembro',
                                     'type' => 'checkbox_list',
                                     'options' => [
-                                        'foto' => 'Foto del socio desde webcam/móvil',
+                                        'foto' => 'Foto del miembro desde webcam/móvil',
                                         'ficha_medica' => 'Ficha médica / antecedentes y contacto de emergencia',
                                         'contrato_digital' => 'Firma de contrato / exoneración digital',
                                         'documentos' => 'Adjuntar cédula / certificado médico',
@@ -224,11 +271,32 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'contrato_digital' => 2,
                                     ],
                                 ],
+                                [
+                                    'key' => 'sales_and_retention',
+                                    'label' => 'Ventas y retención',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'pase_prueba' => 'Pases de prueba / día gratis',
+                                        'prospectos' => 'Seguimiento de prospectos (leads)',
+                                        'referidos' => 'Programa de referidos',
+                                        'promociones' => 'Cupones, promociones y descuentos',
+                                        'reactivacion' => 'Campañas para reactivar miembros inactivos',
+                                    ],
+                                    'complexity_weights' => [
+                                        'prospectos' => 2,
+                                        'referidos' => 2,
+                                        'promociones' => 1,
+                                        'reactivacion' => 2,
+                                    ],
+                                ],
                             ],
                         ],
+
+                        // ───────────────────────── 4. Acceso y hardware ─────────────────────────
                         [
+                            'group' => 'miembros',
                             'title' => '4. Control de Acceso y Hardware',
-                            'description' => 'Validación de entrada, torniquetes, biometría y control de aforo.',
+                            'description' => 'Validación de entrada, torniquetes, biometría, equipos y control de aforo.',
                             'fields' => [
                                 [
                                     'key' => 'access_control_method',
@@ -255,15 +323,31 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'label' => 'Hardware existente (marca, modelo, cantidad)',
                                     'type' => 'textarea',
                                     'placeholder' => 'Ej. Torniquete ZKTeco TS1000 Pro, lector facial Hikvision, impresora térmica 80mm...',
+                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['qr', 'rfid', 'huella', 'facial', 'torniquete']],
+                                ],
+                                [
+                                    'key' => 'hardware_provider',
+                                    'label' => 'Compra del hardware',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'cliente' => 'Lo compra el cliente',
+                                        'nosotros' => 'Lo proveemos nosotros (cotizar aparte)',
+                                        'ya_tiene' => 'Ya lo tiene instalado',
+                                    ],
+                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['rfid', 'huella', 'facial', 'torniquete']],
                                 ],
                                 [
                                     'key' => 'block_overdue_members',
-                                    'label' => 'Bloqueo automático a socios morosos',
+                                    'label' => 'Bloqueo automático a miembros morosos',
                                     'type' => 'radio',
                                     'options' => [
                                         'estricto' => 'Bloqueo estricto el día de vencimiento',
                                         'gracia' => 'Permitir días de gracia configurables',
                                         'alerta' => 'Solo alerta visual/sonora en recepción',
+                                    ],
+                                    'complexity_weights' => [
+                                        'estricto' => 1,
+                                        'gracia' => 1,
                                     ],
                                 ],
                                 [
@@ -278,11 +362,26 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'si' => 2,
                                     ],
                                 ],
+                                [
+                                    'key' => 'reception_equipment',
+                                    'label' => 'Equipos en recepción',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'pc' => 'PC / laptop',
+                                        'tablet' => 'Tablet',
+                                        'impresora_termica' => 'Impresora térmica',
+                                        'lector_qr' => 'Lector de código QR/barras',
+                                        'ninguno' => 'Aún no tiene equipos',
+                                    ],
+                                ],
                             ],
                         ],
+
+                        // ───────────────────────── 5. Cobros y caja ─────────────────────────
                         [
+                            'group' => 'cobros',
                             'title' => '5. Cobros, Caja y Facturación',
-                            'description' => 'Métodos de pago, recurrencia, caja diaria, facturación y egresos.',
+                            'description' => 'Métodos de pago, verificación, moneda, caja diaria y facturación fiscal.',
                             'fields' => [
                                 [
                                     'key' => 'payment_methods',
@@ -302,15 +401,73 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     ],
                                 ],
                                 [
+                                    'key' => 'payment_verification',
+                                    'label' => 'Verificación de Pago Móvil / transferencias',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'manual' => 'Manual (revisan el banco)',
+                                        'capture' => 'El miembro sube comprobante y recepción aprueba',
+                                        'automatica' => 'Automática (conciliación con el banco)',
+                                    ],
+                                    'complexity_weights' => [
+                                        'capture' => 2,
+                                        'automatica' => 5,
+                                    ],
+                                    'visible_if' => ['field' => 'payment_methods', 'in' => ['pago_movil', 'transferencia']],
+                                ],
+                                [
                                     'key' => 'recurring_billing',
                                     'label' => '¿Requiere cobros recurrentes automáticos con tarjeta?',
                                     'type' => 'radio',
                                     'options' => [
-                                        'no' => 'No, el socio paga al renovar',
+                                        'no' => 'No, el miembro paga al renovar',
                                         'si' => 'Sí, cargo automático mensual',
                                     ],
                                     'complexity_weights' => [
                                         'si' => 4,
+                                    ],
+                                    'visible_if' => ['field' => 'payment_methods', 'in' => ['pos_tarjeta', 'pasarela_online']],
+                                ],
+                                [
+                                    'key' => 'pricing_currency',
+                                    'label' => 'Moneda de los precios',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'usd' => 'Precios en USD, cobro en Bs a tasa',
+                                        'bs' => 'Precios en Bs',
+                                        'mixto' => 'Mixto',
+                                    ],
+                                    'complexity_weights' => [
+                                        'usd' => 1,
+                                        'mixto' => 2,
+                                    ],
+                                ],
+                                [
+                                    'key' => 'exchange_rate_source',
+                                    'label' => 'Tasa de cambio',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'bcv_auto' => 'BCV automática',
+                                        'manual' => 'Manual (la carga el dueño)',
+                                        'ambas' => 'BCV con opción de ajuste manual',
+                                    ],
+                                    'complexity_weights' => [
+                                        'bcv_auto' => 1,
+                                        'ambas' => 2,
+                                    ],
+                                    'visible_if' => ['field' => 'pricing_currency', 'in' => ['usd', 'mixto']],
+                                ],
+                                [
+                                    'key' => 'igtf',
+                                    'label' => '¿Aplican IGTF (3%) a pagos en divisas?',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'si' => 'Sí',
+                                        'no' => 'No',
+                                        'no_sabe' => 'No sabe',
+                                    ],
+                                    'complexity_weights' => [
+                                        'si' => 1,
                                     ],
                                 ],
                                 [
@@ -344,11 +501,38 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'comisiones_entrenadores' => 3,
                                     ],
                                 ],
+                                [
+                                    'key' => 'fiscal_method',
+                                    'label' => 'Método de facturación fiscal',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'maquina_fiscal' => 'Máquina / impresora fiscal',
+                                        'imprenta_digital' => 'Imprenta digital / proveedor autorizado SENIAT',
+                                        'no_aplica' => 'No facturan fiscalmente',
+                                        'por_definir' => 'Por definir',
+                                    ],
+                                    'complexity_weights' => [
+                                        'maquina_fiscal' => 4,
+                                        'imprenta_digital' => 4,
+                                        'por_definir' => 2,
+                                    ],
+                                    'visible_if' => ['field' => 'cash_register_and_billing', 'in' => ['facturacion_fiscal']],
+                                ],
+                                [
+                                    'key' => 'fiscal_provider',
+                                    'label' => 'Marca / proveedor fiscal (si existe)',
+                                    'type' => 'text',
+                                    'placeholder' => 'Ej. The Factory HKA, Bixolon, proveedor X...',
+                                    'visible_if' => ['field' => 'cash_register_and_billing', 'in' => ['facturacion_fiscal']],
+                                ],
                             ],
                         ],
+
+                        // ───────────────────────── 6. Clases y entrenadores ─────────────────────────
                         [
+                            'group' => 'servicios',
                             'title' => '6. Clases Grupales, Entrenadores y Rutinas',
-                            'description' => 'Reservas con cupo, agenda de entrenadores y seguimiento físico.',
+                            'description' => 'Reservas con cupo, agenda de entrenadores, seguimiento físico y personal.',
                             'fields' => [
                                 [
                                     'key' => 'group_classes_features',
@@ -381,12 +565,39 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'medidas_fisicas' => 2,
                                     ],
                                 ],
+                                [
+                                    'key' => 'staff_management',
+                                    'label' => 'Gestión del personal',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'turnos' => 'Turnos y horarios del personal',
+                                        'asistencia_personal' => 'Control de asistencia de empleados',
+                                        'nomina' => 'Cálculo de pagos / nómina',
+                                    ],
+                                    'complexity_weights' => [
+                                        'turnos' => 1,
+                                        'asistencia_personal' => 2,
+                                        'nomina' => 3,
+                                    ],
+                                ],
                             ],
                         ],
+
+                        // ───────────────────────── 7. POS e inventario ─────────────────────────
                         [
+                            'group' => 'servicios',
                             'title' => '7. Punto de Venta (POS) e Inventario',
                             'description' => 'Venta de productos en recepción, stock y servicios complementarios.',
                             'fields' => [
+                                [
+                                    'key' => 'sells_products',
+                                    'label' => '¿Venden productos o servicios adicionales?',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'si' => 'Sí',
+                                        'no' => 'No',
+                                    ],
+                                ],
                                 [
                                     'key' => 'pos_products',
                                     'label' => 'Productos o servicios vendidos en el gimnasio',
@@ -396,7 +607,6 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'suplementos' => 'Suplementos, proteínas y snacks',
                                         'ropa' => 'Ropa deportiva y accesorios (guantes, termos)',
                                         'lockers_toallas' => 'Alquiler de lockers / toallas',
-                                        'ninguno' => 'No venden productos',
                                     ],
                                     'complexity_weights' => [
                                         'bebidas' => 1,
@@ -404,6 +614,7 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'ropa' => 1,
                                         'lockers_toallas' => 1,
                                     ],
+                                    'visible_if' => ['field' => 'sells_products', 'in' => ['si']],
                                 ],
                                 [
                                     'key' => 'inventory_control',
@@ -418,12 +629,16 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'basico' => 2,
                                         'avanzado' => 4,
                                     ],
+                                    'visible_if' => ['field' => 'sells_products', 'in' => ['si']],
                                 ],
                             ],
                         ],
+
+                        // ───────────────────────── 8. Plataformas ─────────────────────────
                         [
-                            'title' => '8. Plataformas, Integraciones y Migración',
-                            'description' => 'Web, app móvil, WhatsApp, migración de datos y arquitectura.',
+                            'group' => 'plataformas',
+                            'title' => '8. Plataformas, Integraciones y Reportes',
+                            'description' => 'Web, app móvil, integraciones, reportes gerenciales y migración de datos.',
                             'fields' => [
                                 [
                                     'key' => 'platforms_required',
@@ -431,16 +646,29 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'type' => 'checkbox_list',
                                     'options' => [
                                         'web_admin' => 'Panel web administrativo y recepción',
-                                        'pwa_socios' => 'Portal web / PWA para socios (sin tiendas)',
-                                        'app_nativa' => 'App móvil nativa para socios (Android + iOS en tiendas)',
+                                        'pwa_miembros' => 'Portal web / PWA para miembros (sin tiendas)',
+                                        'app_nativa' => 'App móvil nativa para miembros (Android + iOS en tiendas)',
                                         'autoinscripcion' => 'Portal público de autoinscripción y pagos online',
                                     ],
                                     'complexity_weights' => [
                                         'web_admin' => 1,
-                                        'pwa_socios' => 3,
+                                        'pwa_miembros' => 3,
                                         'app_nativa' => 7,
                                         'autoinscripcion' => 3,
                                     ],
+                                ],
+                                [
+                                    'key' => 'branded_app',
+                                    'label' => 'App con marca propia del gimnasio',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'si' => 'Sí, con su logo y nombre en las tiendas',
+                                        'no' => 'No es necesario',
+                                    ],
+                                    'complexity_weights' => [
+                                        'si' => 3,
+                                    ],
+                                    'visible_if' => ['field' => 'platforms_required', 'in' => ['pwa_miembros', 'app_nativa']],
                                 ],
                                 [
                                     'key' => 'integrations_and_tech',
@@ -448,10 +676,11 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'type' => 'checkbox_list',
                                     'options' => [
                                         'whatsapp_business' => 'Integración con WhatsApp Business API',
-                                        'migracion_datos' => 'Migración de socios desde Excel / base de datos anterior',
+                                        'migracion_datos' => 'Migración de miembros desde Excel / base de datos anterior',
                                         'modo_offline' => 'Modo offline / respaldo si se cae internet',
                                         'roles_permisos' => 'Roles y permisos granulares (dueño, gerente, recepcionista, entrenador)',
                                         'multi_sucursal' => 'Gestión multi-sucursal consolidada',
+                                        'contabilidad' => 'Exportación a contabilidad / contador',
                                     ],
                                     'complexity_weights' => [
                                         'whatsapp_business' => 3,
@@ -459,13 +688,45 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'modo_offline' => 5,
                                         'roles_permisos' => 1,
                                         'multi_sucursal' => 4,
+                                        'contabilidad' => 2,
+                                    ],
+                                ],
+                                [
+                                    'key' => 'migration_source',
+                                    'label' => 'Origen y volumen de datos a migrar',
+                                    'type' => 'text',
+                                    'placeholder' => 'Ej. Excel con 1.200 miembros, sin fotos',
+                                    'visible_if' => ['field' => 'integrations_and_tech', 'in' => ['migracion_datos']],
+                                ],
+                                [
+                                    'key' => 'reports_needed',
+                                    'label' => 'Reportes gerenciales necesarios',
+                                    'type' => 'checkbox_list',
+                                    'options' => [
+                                        'ingresos' => 'Ingresos por día / plan / método de pago',
+                                        'morosidad' => 'Morosidad y vencimientos próximos',
+                                        'asistencia' => 'Asistencia y horas pico',
+                                        'retencion' => 'Retención y bajas',
+                                        'ventas_pos' => 'Ventas POS e inventario',
+                                        'entrenadores' => 'Desempeño de entrenadores',
+                                    ],
+                                    'complexity_weights' => [
+                                        'ingresos' => 1,
+                                        'morosidad' => 1,
+                                        'asistencia' => 1,
+                                        'retencion' => 1,
+                                        'ventas_pos' => 1,
+                                        'entrenadores' => 1,
                                     ],
                                 ],
                             ],
                         ],
+
+                        // ───────────────────────── 9. Presupuesto ─────────────────────────
                         [
-                            'title' => '9. Presupuesto, Modelo Comercial y Plazos',
-                            'description' => 'Expectativa de inversión, fases de entrega y soporte post-lanzamiento.',
+                            'group' => 'plataformas',
+                            'title' => '9. Presupuesto y Decisión',
+                            'description' => 'Expectativa de inversión, mensualidad, competencia y toma de decisión.',
                             'fields' => [
                                 [
                                     'key' => 'commercial_model',
@@ -482,13 +743,27 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'label' => 'Rango de presupuesto estimado',
                                     'type' => 'select',
                                     'options' => [
-                                        'menos_1000' => 'Menos de $1,000',
+                                        'menos_500' => 'Menos de $500',
+                                        'menos_1000' => '$500 – $1,000',
                                         '1000_3000' => '$1,000 – $3,000',
                                         '3000_7000' => '$3,000 – $7,000',
                                         '7000_15000' => '$7,000 – $15,000',
                                         'mas_15000' => 'Más de $15,000',
                                         'por_definir' => 'Por definir según propuesta',
                                     ],
+                                ],
+                                [
+                                    'key' => 'monthly_budget',
+                                    'label' => 'Mensualidad dispuesta a pagar (soporte / SaaS)',
+                                    'type' => 'select',
+                                    'options' => [
+                                        'menos_30' => 'Menos de $30',
+                                        '30_60' => '$30 – $60',
+                                        '60_120' => '$60 – $120',
+                                        'mas_120' => 'Más de $120',
+                                        'por_definir' => 'Por definir',
+                                    ],
+                                    'visible_if' => ['field' => 'commercial_model', 'in' => ['saas', 'hibrido']],
                                 ],
                                 [
                                     'key' => 'delivery_approach',
@@ -509,6 +784,28 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'soporte_whatsapp' => 'Soporte continuo por WhatsApp',
                                         'hosting_incluido' => 'Servidor / hosting y respaldos incluidos',
                                     ],
+                                ],
+                                [
+                                    'key' => 'decision_maker',
+                                    'label' => '¿Quién toma la decisión final?',
+                                    'type' => 'text',
+                                    'placeholder' => 'Ej. El dueño junto a su socio',
+                                ],
+                                [
+                                    'key' => 'competing_quotes',
+                                    'label' => '¿Tiene otras cotizaciones?',
+                                    'type' => 'radio',
+                                    'options' => [
+                                        'no' => 'No',
+                                        'si' => 'Sí',
+                                        'evaluando' => 'Está evaluando opciones',
+                                    ],
+                                ],
+                                [
+                                    'key' => 'competitor_details',
+                                    'label' => 'Competidores / precios que le ofrecieron',
+                                    'type' => 'text',
+                                    'visible_if' => ['field' => 'competing_quotes', 'in' => ['si', 'evaluando']],
                                 ],
                                 [
                                     'key' => 'client_extra_notes',
