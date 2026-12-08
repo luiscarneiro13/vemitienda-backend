@@ -92,58 +92,13 @@ class CatalogCustomization extends Page implements HasForms
     public function form(Schema $schema): Schema
     {
         return $schema
+            ->columns(['default' => 1, 'md' => 12])
             ->components([
-                Section::make('Paleta de Colores de la Marca')
-                    ->description('Personaliza los acentos principales para alinearlos con la identidad de tu negocio.')
-                    ->columns(2)
-                    ->schema([
-                        ColorPicker::make('primary_color')
-                            ->label('Color Primario')
-                            ->helperText('Color principal para botones, destaques y acentos.')
-                            ->required(),
-                        ColorPicker::make('secondary_color')
-                            ->label('Color Secundario')
-                            ->helperText('Color de contraste para badges de descuento y ofertas.')
-                            ->required(),
-                    ]),
-
-                Section::make('Búsqueda y Tiempos de Entrega')
-                    ->columns(2)
-                    ->schema([
-                        Toggle::make('show_search')
-                            ->label('Activar barra de búsqueda')
-                            ->helperText('Permite al cliente filtrar platos por nombre e ingredientes.')
-                            ->default(true),
-                        Toggle::make('show_delivery_time')
-                            ->label('Mostrar tiempo estimado de entrega')
-                            ->default(true)
-                            ->live(),
-                        TextInput::make('delivery_time_text')
-                            ->label('Texto de tiempo de entrega')
-                            ->placeholder('Ej: 15-25 min, 30-45 min')
-                            ->maxLength(50)
-                            ->visible(fn (Get $get): bool => (bool) $get('show_delivery_time')),
-                    ]),
-
-                Section::make('Envío Gratis')
-                    ->description('Muestra una barra interactiva de progreso hacia una meta de compra.')
-                    ->columns(2)
-                    ->schema([
-                        Toggle::make('show_free_shipping_bar')
-                            ->label('Activar barra de envío gratis')
-                            ->default(false)
-                            ->live(),
-                        TextInput::make('free_shipping_threshold')
-                            ->label('Monto mínimo para envío gratis')
-                            ->numeric()
-                            ->minValue(1)
-                            ->step(0.50)
-                            ->visible(fn (Get $get): bool => (bool) $get('show_free_shipping_bar')),
-                    ]),
-
+                // Fila 1 (12 cols): 3 tarjetas de módulos (4 + 4 + 4)
                 Section::make('Banner Promocional y Cupones')
                     ->description('Destaca un aviso de oferta o cupón en la parte superior del catálogo.')
-                    ->columns(2)
+                    ->columnSpan(['default' => 1, 'md' => 4])
+                    ->columns(1)
                     ->schema([
                         Toggle::make('show_promo_banner')
                             ->label('Activar banner promocional')
@@ -158,22 +113,74 @@ class CatalogCustomization extends Page implements HasForms
                             ->label('Título de la promoción')
                             ->placeholder('Ej: ¡20% OFF en tu primera compra!')
                             ->maxLength(100)
-                            ->columnSpanFull()
                             ->visible(fn (Get $get): bool => (bool) $get('show_promo_banner')),
                         TextInput::make('promo_subtitle')
                             ->label('Subtítulo o condiciones')
                             ->placeholder('Ej: Válido en pedidos superiores a $15 por WhatsApp')
                             ->maxLength(200)
-                            ->columnSpanFull()
                             ->visible(fn (Get $get): bool => (bool) $get('show_promo_banner')),
                     ]),
 
+                Section::make('Envío Gratis')
+                    ->description('Muestra una barra interactiva de progreso hacia una meta de compra.')
+                    ->columnSpan(['default' => 1, 'md' => 4])
+                    ->columns(1)
+                    ->schema([
+                        Toggle::make('show_free_shipping_bar')
+                            ->label('Activar barra de envío gratis')
+                            ->default(false)
+                            ->live(),
+                        TextInput::make('free_shipping_threshold')
+                            ->label('Monto mínimo para envío gratis')
+                            ->numeric()
+                            ->minValue(1)
+                            ->step(0.50)
+                            ->visible(fn (Get $get): bool => (bool) $get('show_free_shipping_bar')),
+                    ]),
+
                 Section::make('Productos Destacados')
+                    ->description('Muestra una fila horizontal de los platos marcados como "Destacados" en el catálogo.')
+                    ->columnSpan(['default' => 1, 'md' => 4])
+                    ->columns(1)
                     ->schema([
                         Toggle::make('show_featured_carousel')
                             ->label('Mostrar carrusel de productos destacados')
-                            ->helperText('Muestra una fila horizontal de los platos marcados como "Destacados" en el catálogo.')
                             ->default(true),
+                    ]),
+
+                // Fila 2 (12 cols): Búsqueda y Tiempos (6) + Paleta de Colores (6)
+                Section::make('Búsqueda y Tiempos de Entrega')
+                    ->columnSpan(['default' => 1, 'md' => 6])
+                    ->columns(1)
+                    ->schema([
+                        Toggle::make('show_search')
+                            ->label('Activar barra de búsqueda')
+                            ->helperText('Permite al cliente filtrar platos por nombre o ingredientes.')
+                            ->default(true),
+                        Toggle::make('show_delivery_time')
+                            ->label('Mostrar tiempo estimado de entrega')
+                            ->default(true)
+                            ->live(),
+                        TextInput::make('delivery_time_text')
+                            ->label('Texto de tiempo de entrega')
+                            ->placeholder('Ej: 15-25 min, 30-45 min')
+                            ->maxLength(50)
+                            ->visible(fn (Get $get): bool => (bool) $get('show_delivery_time')),
+                    ]),
+
+                Section::make('Paleta de Colores de la Marca')
+                    ->description('Personaliza los acentos principales para alinearlos con la identidad de tu negocio.')
+                    ->columnSpan(['default' => 1, 'md' => 6])
+                    ->columns(['default' => 1, 'sm' => 2])
+                    ->schema([
+                        ColorPicker::make('primary_color')
+                            ->label('Color Primario')
+                            ->helperText('Color principal para botones, destaques y acentos.')
+                            ->required(),
+                        ColorPicker::make('secondary_color')
+                            ->label('Color Secundario')
+                            ->helperText('Color de contraste para badges de descuento y ofertas.')
+                            ->required(),
                     ]),
             ])
             ->statePath('data');

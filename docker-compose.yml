@@ -2,8 +2,10 @@ services:
   php:
     build:
       context: ./chatpedido/services/laravel
-    image: vemitienda-php
+      target: dev
+    image: vemitienda-php:dev
     container_name: vemitiendabackend-php
+    restart: unless-stopped
     volumes:
       - ./chatpedido/services/laravel:/var/www
     ports:
@@ -19,7 +21,7 @@ services:
       - vemitienda
 
   queue-worker:
-    image: vemitienda-php
+    image: vemitienda-php:dev
     container_name: vemitiendabackend-queue-worker
     volumes:
       - ./chatpedido/services/laravel:/var/www
@@ -38,6 +40,7 @@ services:
   nginx:
     image: nginx:stable-alpine
     container_name: vemitiendabackend-nginx
+    restart: unless-stopped
     ports:
       - 8080:80
     volumes:

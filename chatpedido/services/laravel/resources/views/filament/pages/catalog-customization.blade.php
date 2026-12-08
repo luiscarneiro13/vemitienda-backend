@@ -5,28 +5,28 @@
             flex-direction: column;
         }
 
-        /* Espaciado garantizado entre secciones de Filament */
-        .catalog-customization-form .fi-sc.fi-sc-has-gap {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 28px !important;
+        .catalog-customization-form .fi-grid {
+            gap: 24px !important;
+            align-items: stretch !important;
         }
 
         .catalog-customization-form .fi-grid-col {
-            margin-bottom: 28px !important;
-        }
-
-        .catalog-customization-form .fi-grid-col:last-child {
-            margin-bottom: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
         }
 
         .catalog-customization-form section.fi-section {
-            border-radius: 16px !important;
+            flex: 1 1 auto !important;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            border-radius: 12px !important;
             border: 1px solid #e5e7eb !important;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
             background: #ffffff !important;
             overflow: hidden !important;
-            margin-bottom: 28px !important;
+            margin-bottom: 0 !important;
         }
 
         .dark .catalog-customization-form section.fi-section {
@@ -78,6 +78,23 @@
 
         .dark .catalog-customization-actions {
             border-top-color: #2e293d;
+        }
+
+        /* Vista móvil: una tarjeta debajo de la otra */
+        @media (max-width: 767px) {
+            .catalog-customization-form .fi-grid {
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 16px !important;
+            }
+
+            .catalog-customization-form .fi-grid-col {
+                grid-column: 1 / -1 !important;
+            }
+
+            .catalog-customization-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
         }
     </style>
 
