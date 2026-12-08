@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ClientSurveySummaryController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalog\PublicCatalogController;
@@ -24,6 +25,9 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/profile/api-tokens', [ApiTokenController::class, 'store'])->name('api-tokens.store');
     Route::delete('/profile/api-tokens/{tokenId}', [ApiTokenController::class, 'destroy'])->name('api-tokens.destroy');
+
+    Route::get('/admin/client-surveys/{survey}/summary', ClientSurveySummaryController::class)
+        ->name('admin.client-surveys.summary');
 });
 
 if (class_exists(Scramble::class)) {

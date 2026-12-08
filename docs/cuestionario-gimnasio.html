@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario de Levantamiento de Requerimientos — Sistema para Gimnasio</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-navy: #0f172a;
+      --bg-navy-light: #1e293b;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-inverse: #f8fafc;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --navy-accent: #1e3a5f;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --focus-ring: 0 0 0 3px rgba(5, 150, 105, 0.35);
+      --header-height: 76px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 24px);
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg-navy);
+      color: var(--text-inverse);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    .topbar-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      flex-shrink: 0;
+    }
+
+    .complexity-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+
+    .complexity-pill[data-level="basico"] {
+      background-color: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .complexity-pill[data-level="intermedio"] {
+      background-color: rgba(14, 165, 233, 0.18);
+      border-color: rgba(14, 165, 233, 0.45);
+      color: #7dd3fc;
+    }
+
+    .complexity-pill[data-level="avanzado"] {
+      background-color: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .complexity-pill[data-level="enterprise"] {
+      background-color: rgba(139, 92, 246, 0.22);
+      border-color: rgba(139, 92, 246, 0.55);
+      color: #ddd6fe;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 170px;
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    /* Layout */
+    .page-layout {
+      max-width: 1280px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-height) + 1.25rem);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-title {
+      margin: 0 0 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding-inline: 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .nav-link.is-active {
+      background-color: var(--accent-soft);
+      color: var(--accent-hover);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-link.is-done .nav-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .nav-label-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .complexity-card {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .complexity-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .complexity-card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .complexity-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    .complexity-badge[data-level="basico"] {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .complexity-badge[data-level="intermedio"] {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .complexity-badge[data-level="avanzado"] {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .complexity-badge[data-level="enterprise"] {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .complexity-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .complexity-factors {
+      margin: 0.55rem 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .complexity-factors li {
+      font-size: 0.72rem;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+    }
+
+    /* Main Content */
+    .intro-banner {
+      background: linear-gradient(135deg, var(--bg-navy) 0%, var(--navy-accent) 100%);
+      color: var(--text-inverse);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .intro-banner h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .intro-banner p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      max-width: 72ch;
+    }
+
+    .intro-meta {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: #94a3b8;
+    }
+
+    /* Form Sections */
+    .form-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-number {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-navy);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .section-header p {
+      margin: 0.2rem 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Field Grid & Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem 1.25rem;
+    }
+
+    .col-span-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .grid-2 .field,
+    .grid-3 .field {
+      margin-bottom: 0;
+    }
+
+    .field + .field-group,
+    .grid-2 + .field-group,
+    .grid-3 + .field-group,
+    .field-group + .field-group,
+    .field-group + .field,
+    .field-group + .grid-2,
+    .grid-2 + .field {
+      margin-top: 1.25rem;
+    }
+
+    label.field-label {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    .req-mark {
+      color: var(--danger);
+      margin-inline-start: 2px;
+    }
+
+    .hint {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: -0.1rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text-primary);
+      background-color: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      min-height: 46px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    textarea {
+      field-sizing: content;
+      height: auto;
+      min-height: 5.5rem;
+      min-block-size: 3.5lh;
+      max-block-size: 16lh;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--border-strong);
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Validation after interaction only */
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: var(--danger-soft);
+    }
+
+    :is(input, select, textarea):is(:user-valid, .user-valid-fallback) {
+      border-color: var(--accent);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 0.84rem;
+      color: var(--danger);
+      font-weight: 500;
+      margin-top: 0.15rem;
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    /* Fieldsets & Option Grids */
+    fieldset.field-group {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem 1.15rem;
+      margin: 0;
+    }
+
+    fieldset.field-group legend {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      padding: 0 0.45rem;
+      margin-inline-start: -0.25rem;
+    }
+
+    .fieldset-hint {
+      margin: 0.15rem 0 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.55rem 0.85rem;
+    }
+
+    .options-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.1rem;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.55rem 0.7rem;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 44px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .option-item:has(input:checked) {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .option-item input[type="checkbox"],
+    .option-item input[type="radio"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      margin: 0.15rem 0 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .option-item label {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      line-height: 1.35;
+      flex: 1;
+    }
+
+    .option-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-page);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+      margin-inline-start: 0.25rem;
+      vertical-align: middle;
+    }
+
+    /* Action Panel */
+    .actions-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .actions-panel h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1.15rem;
+    }
+
+    .actions-panel p {
+      margin: 0 0 1.25rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.72rem 1.15rem;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-navy);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-navy-light);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      background-color: #ffffff;
+      color: var(--danger);
+      border-color: #fecaca;
+      margin-inline-start: auto;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      background: var(--bg-navy);
+      color: #ffffff;
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--accent);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: min(380px, calc(100vw - 2.5rem));
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .page-layout {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .sidebar {
+        position: static;
+        padding: 0.85rem;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 0.35rem;
+        gap: 0.4rem;
+        scrollbar-width: thin;
+      }
+
+      .nav-link {
+        white-space: nowrap;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .complexity-card {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .form-section {
+        padding: 1.25rem;
+      }
+
+      .intro-banner {
+        padding: 1.35rem;
+      }
+
+      .actions-grid {
+        flex-direction: column;
+      }
+
+      .btn-danger {
+        margin-inline-start: 0;
+      }
+    }
+
+    @media (pointer: coarse) {
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="url"],
+      input[type="number"],
+      input[type="date"],
+      select {
+        min-height: 50px;
+      }
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      @page {
+        margin: 14mm;
+      }
+
+      body {
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 10.5pt;
+        line-height: 1.4;
+      }
+
+      .topbar,
+      .sidebar,
+      .actions-panel,
+      .toast,
+      .no-print {
+        display: none !important;
+      }
+
+      .page-layout {
+        display: block;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .intro-banner {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 14pt 16pt;
+        margin-bottom: 12pt;
+        box-shadow: none;
+      }
+
+      .print-summary-bar {
+        display: flex !important;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 8pt 10pt;
+        margin-bottom: 12pt;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-size: 9.5pt;
+      }
+
+      .form-section {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 12pt;
+        margin-bottom: 12pt;
+        break-inside: avoid-page;
+      }
+
+      fieldset.field-group {
+        break-inside: avoid;
+        background: #ffffff;
+        border-color: #cbd5e1;
+        padding: 8pt;
+      }
+
+      .option-item {
+        min-height: auto;
+        padding: 3pt 5pt;
+        border-color: #e2e8f0;
+      }
+
+      .option-item:has(input:checked) {
+        background: #ecfdf5 !important;
+        border-color: #059669 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="url"],
+      input[type="number"],
+      input[type="date"],
+      select,
+      textarea {
+        min-height: auto;
+        padding: 4pt 6pt;
+        border: 1px solid #94a3b8;
+        font-size: 10pt;
+      }
+
+      textarea {
+        max-block-size: none;
+        overflow: visible;
+      }
+    }
+
+    .print-summary-bar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">GYM</div>
+        <div>
+          <p class="brand-title">Levantamiento de Requerimientos — Gimnasio</p>
+          <p class="brand-subtitle">Diagnóstico técnico y comercial para elaboración de presupuesto</p>
+        </div>
+      </div>
+
+      <div class="topbar-metrics">
+        <div class="save-status" id="save-status" role="status" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="save-status-text">Autoguardado activo</span>
+        </div>
+
+        <div class="complexity-pill" id="topbar-complexity" data-level="basico" title="Nivel de complejidad estimado según los módulos seleccionados">
+          <span>Complejidad:</span>
+          <strong id="topbar-complexity-label">Básico</strong>
+        </div>
+
+        <div class="progress-wrap" aria-label="Progreso del cuestionario">
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+          <span class="progress-text" id="progress-text">0% (0/10)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="Navegación rápida de secciones">
+      <h2 class="sidebar-title">Secciones</h2>
+      <nav aria-label="Índice del cuestionario">
+        <ol class="nav-list" id="section-nav">
+          <li><a class="nav-link is-active" href="#sec-1" data-section="sec-1"><span class="nav-label-wrap"><span class="nav-num">1</span><span class="nav-label-text">Datos y Contacto</span></span></a></li>
+          <li><a class="nav-link" href="#sec-2" data-section="sec-2"><span class="nav-label-wrap"><span class="nav-num">2</span><span class="nav-label-text">Operación y Volumen</span></span></a></li>
+          <li><a class="nav-link" href="#sec-3" data-section="sec-3"><span class="nav-label-wrap"><span class="nav-num">3</span><span class="nav-label-text">Situación y Objetivos</span></span></a></li>
+          <li><a class="nav-link" href="#sec-4" data-section="sec-4"><span class="nav-label-wrap"><span class="nav-num">4</span><span class="nav-label-text">Socios y Membresías</span></span></a></li>
+          <li><a class="nav-link" href="#sec-5" data-section="sec-5"><span class="nav-label-wrap"><span class="nav-num">5</span><span class="nav-label-text">Acceso y Hardware</span></span></a></li>
+          <li><a class="nav-link" href="#sec-6" data-section="sec-6"><span class="nav-label-wrap"><span class="nav-num">6</span><span class="nav-label-text">Cobros y Facturación</span></span></a></li>
+          <li><a class="nav-link" href="#sec-7" data-section="sec-7"><span class="nav-label-wrap"><span class="nav-num">7</span><span class="nav-label-text">Clases y Rutinas</span></span></a></li>
+          <li><a class="nav-link" href="#sec-8" data-section="sec-8"><span class="nav-label-wrap"><span class="nav-num">8</span><span class="nav-label-text">POS e Inventario</span></span></a></li>
+          <li><a class="nav-link" href="#sec-9" data-section="sec-9"><span class="nav-label-wrap"><span class="nav-num">9</span><span class="nav-label-text">Plataformas e Integración</span></span></a></li>
+          <li><a class="nav-link" href="#sec-10" data-section="sec-10"><span class="nav-label-wrap"><span class="nav-num">10</span><span class="nav-label-text">Presupuesto y Plazos</span></span></a></li>
+        </ol>
+      </nav>
+
+      <div class="complexity-card" aria-live="polite">
+        <div class="complexity-card-header">
+          <span class="complexity-card-title">Complejidad Estimada</span>
+          <span class="complexity-badge" id="sidebar-complexity-badge" data-level="basico">Básico</span>
+        </div>
+        <p class="complexity-desc" id="sidebar-complexity-desc">
+          Sistema base de gestión de socios, membresías y caja.
+        </p>
+        <ul class="complexity-factors" id="complexity-factors"></ul>
+      </div>
+    </aside>
+
+    <main id="main-content">
+      <div class="intro-banner">
+        <h1>Cuestionario de Levantamiento de Requerimientos</h1>
+        <p>
+          Complete los datos que apliquen a su gimnasio. Esta información nos permitirá dimensionar el alcance técnico, proponer la arquitectura adecuada y preparar un presupuesto claro y ajustado a su operación.
+        </p>
+        <div class="intro-meta">
+          <span>⏱ Tiempo estimado: 10–15 min</span>
+          <span>💾 Guardado automático en este navegador</span>
+          <span>📄 Listo para copiar, exportar JSON o imprimir PDF</span>
+        </div>
+      </div>
+
+      <div class="print-summary-bar" id="print-summary-bar">
+        <span><strong>Fecha de generación:</strong> <span id="print-date"></span></span>
+        <span><strong>Complejidad estimada:</strong> <span id="print-complexity">Básico</span></span>
+      </div>
+
+      <form id="gym-requirements-form" novalidate aria-label="Cuestionario de requerimientos para sistema de gimnasio">
+
+        <!-- SECCIÓN 1 -->
+        <section class="form-section" id="sec-1" data-section-title="1. Datos del Gimnasio y Contacto">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">1</div>
+            <div>
+              <h2>Datos del Gimnasio y Contacto</h2>
+              <p>Información básica del negocio y de la persona responsable del proyecto.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="gym_nombre">Nombre comercial del gimnasio <span class="req-mark" aria-hidden="true">*</span></label>
+              <input type="text" id="gym_nombre" name="gym_nombre" required autocomplete="organization" placeholder="Ej. Iron Fitness Club" data-error="err-gym-nombre">
+              <div id="err-gym-nombre" class="error-msg"><span role="img" aria-label="Error">❌</span> Ingrese el nombre comercial del gimnasio.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contacto_nombre">Nombre del responsable <span class="req-mark" aria-hidden="true">*</span></label>
+              <input type="text" id="contacto_nombre" name="contacto_nombre" required autocomplete="name" placeholder="Ej. Carlos Mendoza" data-error="err-contacto-nombre">
+              <div id="err-contacto-nombre" class="error-msg"><span role="img" aria-label="Error">❌</span> Ingrese el nombre de la persona de contacto.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contacto_cargo">Cargo o rol</label>
+              <input type="text" id="contacto_cargo" name="contacto_cargo" autocomplete="organization-title" placeholder="Ej. Dueño, Gerente General, Administrador">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contacto_telefono">WhatsApp / Teléfono <span class="req-mark" aria-hidden="true">*</span></label>
+              <span id="hint-tel" class="hint">Incluya código de país si aplica (ej. +58 412 0000000).</span>
+              <input type="tel" id="contacto_telefono" name="contacto_telefono" required autocomplete="tel" inputmode="tel" aria-describedby="hint-tel" placeholder="+58 412 1234567" data-error="err-tel">
+              <div id="err-tel" class="error-msg"><span role="img" aria-label="Error">❌</span> Ingrese un número de teléfono o WhatsApp válido.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="contacto_email">Correo electrónico <span class="req-mark" aria-hidden="true">*</span></label>
+              <span id="hint-email" class="hint">Formato: nombre@dominio.com</span>
+              <input type="email" id="contacto_email" name="contacto_email" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="hint-email" placeholder="gerencia@migimnasio.com" data-error="err-email">
+              <div id="err-email" class="error-msg"><span role="img" aria-label="Error">❌</span> Ingrese un correo electrónico con formato válido (ej. nombre@dominio.com).</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="gym_ubicacion">Ciudad y País</label>
+              <input type="text" id="gym_ubicacion" name="gym_ubicacion" autocomplete="address-level2" placeholder="Ej. Caracas, Venezuela / Bogotá, Colombia">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="gym_sedes">Número de sedes actuales / proyectadas</label>
+              <select id="gym_sedes" name="gym_sedes" data-complexity-select="sedes">
+                <option value="">Seleccione una opción...</option>
+                <option value="1 sede (única)">1 sede (única)</option>
+                <option value="1 sede ahora, planea abrir más">1 sede ahora, planea abrir más en 12 meses</option>
+                <option value="2 a 3 sedes">2 a 3 sedes</option>
+                <option value="4 o más sedes / franquicia">4 o más sedes / modelo franquicia</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="gym_web_redes">Sitio web o redes sociales actuales</label>
+              <input type="text" id="gym_web_redes" name="gym_web_redes" autocomplete="url" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Ej. @ironfitness / www.ironfitness.com">
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 2 -->
+        <section class="form-section" id="sec-2" data-section-title="2. Operación y Volumen Actual">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">2</div>
+            <div>
+              <h2>Operación y Volumen Actual</h2>
+              <p>Dimensionamiento de la operación diaria, personal y servicios ofrecidos.</p>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label class="field-label" for="op_socios_activos">Socios activos aproximados</label>
+              <select id="op_socios_activos" name="op_socios_activos" data-complexity-select="socios">
+                <option value="">Seleccione rango...</option>
+                <option value="Menos de 100 socios">Menos de 100 socios</option>
+                <option value="100 a 300 socios">100 a 300 socios</option>
+                <option value="301 a 600 socios">301 a 600 socios</option>
+                <option value="601 a 1,500 socios">601 a 1,500 socios</option>
+                <option value="Más de 1,500 socios">Más de 1,500 socios</option>
+                <option value="Gimnasio nuevo (por inaugurar)">Gimnasio nuevo (por inaugurar)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="op_historico">Histórico total de clientes registrados</label>
+              <input type="text" id="op_historico" name="op_historico" inputmode="numeric" placeholder="Ej. 1,200 registros">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="op_aforo">Aforo máximo simultáneo</label>
+              <input type="text" id="op_aforo" name="op_aforo" inputmode="numeric" placeholder="Ej. 80 personas">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="op_staff">Recepcionistas / staff administrativo</label>
+              <input type="text" id="op_staff" name="op_staff" inputmode="numeric" placeholder="Ej. 3 personas">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="op_entrenadores">Cantidad de entrenadores / instructores</label>
+              <input type="text" id="op_entrenadores" name="op_entrenadores" inputmode="numeric" placeholder="Ej. 6 entrenadores">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="op_horarios">Horarios de operación</label>
+              <input type="text" id="op_horarios" name="op_horarios" placeholder="Ej. Lun-Sáb 6:00 am - 9:00 pm">
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Disciplinas y áreas ofrecidas</legend>
+            <p class="fieldset-hint">Seleccione todas las actividades disponibles en el gimnasio.</p>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="disc_musculacion" name="disciplinas" value="Musculación / Sala de pesas"><label for="disc_musculacion">Musculación / Sala de pesas</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_funcional" name="disciplinas" value="Entrenamiento Funcional"><label for="disc_funcional">Entrenamiento Funcional</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_crossfit" name="disciplinas" value="CrossFit / Box"><label for="disc_crossfit">CrossFit / Box</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_spinning" name="disciplinas" value="Spinning / Indoor Cycling"><label for="disc_spinning">Spinning / Indoor Cycling</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_pilates" name="disciplinas" value="Pilates / Yoga"><label for="disc_pilates">Pilates / Yoga</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_artes" name="disciplinas" value="Artes Marciales / Boxeo"><label for="disc_artes">Artes Marciales / Boxeo</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_baile" name="disciplinas" value="Bailoterapia / Zumba"><label for="disc_baile">Bailoterapia / Zumba</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_natacion" name="disciplinas" value="Natación / Spa / Sauna"><label for="disc_natacion">Natación / Spa / Sauna</label></div>
+              <div class="option-item"><input type="checkbox" id="disc_personal" name="disciplinas" value="Entrenamiento Personalizado (1 a 1)"><label for="disc_personal">Entrenamiento Personalizado</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1rem;">
+            <label class="field-label" for="op_otras_disciplinas">Otras disciplinas o particularidades operativas</label>
+            <input type="text" id="op_otras_disciplinas" name="op_otras_disciplinas" placeholder="Ej. Nutrición deportiva, fisioterapia, guardería, acceso 24/7...">
+          </div>
+        </section>
+
+        <!-- SECCIÓN 3 -->
+        <section class="form-section" id="sec-3" data-section-title="3. Situación Actual y Objetivos">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">3</div>
+            <div>
+              <h2>Situación Actual y Objetivos</h2>
+              <p>Cómo administran el gimnasio hoy y qué problemas urgentes desean resolver.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>¿Cómo gestionan el gimnasio actualmente?</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="gest_cuaderno" name="gestion_actual" value="Cuaderno / fichas en papel"><label for="gest_cuaderno">Cuaderno / fichas en papel</label></div>
+              <div class="option-item"><input type="checkbox" id="gest_excel" name="gestion_actual" value="Excel / Google Sheets"><label for="gest_excel">Excel / Google Sheets</label></div>
+              <div class="option-item"><input type="checkbox" id="gest_whatsapp" name="gestion_actual" value="WhatsApp manual para cobros/avisos"><label for="gest_whatsapp">WhatsApp manual</label></div>
+              <div class="option-item"><input type="checkbox" id="gest_software" name="gestion_actual" value="Software de gimnasio actual"><label for="gest_software">Software actual de gimnasio</label></div>
+              <div class="option-item"><input type="checkbox" id="gest_nuevo" name="gestion_actual" value="Proyecto nuevo (sin sistema previo)"><label for="gest_nuevo">Proyecto nuevo (desde cero)</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1.15rem;">
+            <label class="field-label" for="sit_software_actual">Si usan un software actualmente, ¿cuál es y por qué desean cambiarlo?</label>
+            <input type="text" id="sit_software_actual" name="sit_software_actual" placeholder="Ej. Nombre del software, limitaciones, costo alto, mal soporte...">
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Principales problemas o dolores actuales</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="dolor_morosidad" name="dolores" value="Alta morosidad / socios entrenando vencidos"><label for="dolor_morosidad">Morosidad / socios vencidos</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_acceso" name="dolores" value="Falta de control de acceso real"><label for="dolor_acceso">Control de acceso deficiente</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_caja" name="dolores" value="Desorden en caja, pagos o cuadre de turnos"><label for="dolor_caja">Desorden en caja / cuadre</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_retencion" name="dolores" value="Baja retención y falta de seguimiento a inactivos"><label for="dolor_retencion">Baja retención de socios</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_reservas" name="dolores" value="Desorden en reserva de clases y cupos"><label for="dolor_reservas">Desorden en reserva de clases</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_reportes" name="dolores" value="Sin reportes claros de ingresos y métricas"><label for="dolor_reportes">Falta de reportes / métricas</label></div>
+              <div class="option-item"><input type="checkbox" id="dolor_colas" name="dolores" value="Filas lentas en recepción en horas pico"><label for="dolor_colas">Filas lentas en recepción</label></div>
+            </div>
+          </fieldset>
+
+          <div class="grid-2" style="margin-top: 1.15rem;">
+            <div class="field">
+              <label class="field-label" for="sit_objetivo">Objetivo principal con el nuevo sistema</label>
+              <textarea id="sit_objetivo" name="sit_objetivo" placeholder="Ej. Reducir morosidad en un 80%, controlar acceso automático y saber ingresos reales diarios..."></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="sit_fecha_objetivo">Fecha deseada de lanzamiento / puesta en marcha</label>
+              <input type="date" id="sit_fecha_objetivo" name="sit_fecha_objetivo">
+              <span class="hint">Aproximada, para planificar fases y cronograma.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 4 -->
+        <section class="form-section" id="sec-4" data-section-title="4. Socios y Membresías">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">4</div>
+            <div>
+              <h2>Socios y Membresías</h2>
+              <p>Estructura de planes, reglas de vigencia, renovaciones y expediente del socio.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Tipos de planes y membresías que manejan</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="plan_mensual" name="tipos_planes" value="Mensual"><label for="plan_mensual">Mensual</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_quincenal" name="tipos_planes" value="Semanal / Quincenal"><label for="plan_quincenal">Semanal / Quincenal</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_trimestral" name="tipos_planes" value="Trimestral / Semestral"><label for="plan_trimestral">Trimestral / Semestral</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_anual" name="tipos_planes" value="Anual"><label for="plan_anual">Anual</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_diario" name="tipos_planes" value="Pase diario / visita"><label for="plan_diario">Pase diario / visita</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_paquetes" name="tipos_planes" value="Paquetes de clases / sesiones (tiquetera)"><label for="plan_paquetes">Paquetes de clases / sesiones</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_horarios" name="tipos_planes" value="Planes por franja horaria (ej. solo mañanas)"><label for="plan_horarios">Planes por franja horaria</label></div>
+              <div class="option-item"><input type="checkbox" id="plan_familiar" name="tipos_planes" value="Planes familiares / parejas / corporativos"><label for="plan_familiar">Familiares / Corporativos</label></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Reglas de membresía y expediente del socio</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="reg_matricula" name="reglas_membresia" value="Cobro de matrícula / inscripción"><label for="reg_matricula">Cobro de matrícula / inscripción</label></div>
+              <div class="option-item"><input type="checkbox" id="reg_congelamiento" name="reglas_membresia" value="Congelamiento / pausas de membresía"><label for="reg_congelamiento">Congelamiento / pausas</label></div>
+              <div class="option-item"><input type="checkbox" id="reg_prorroga" name="reglas_membresia" value="Días de gracia / prórrogas"><label for="reg_prorroga">Días de gracia / prórrogas</label></div>
+              <div class="option-item"><input type="checkbox" id="reg_foto" name="reglas_membresia" value="Foto del socio desde cámara web"><label for="reg_foto">Foto del socio en ficha</label></div>
+              <div class="option-item"><input type="checkbox" id="reg_medica" name="reglas_membresia" value="Ficha médica / apto físico y vencimiento"><label for="reg_medica">Ficha médica / apto físico</label></div>
+              <div class="option-item"><input type="checkbox" id="reg_contrato" name="reglas_membresia" value="Contrato / exoneración con firma digital" data-complexity="2" data-factor="Firma digital"><label for="reg_contrato">Contrato con firma digital</label></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Alertas automáticas de vencimiento y cumpleaños</legend>
+            <div class="options-inline">
+              <div class="option-item"><input type="checkbox" id="alerta_wa" name="alertas_vencimiento" value="WhatsApp automático" data-complexity="2" data-factor="Alertas WhatsApp"><label for="alerta_wa">WhatsApp automático</label></div>
+              <div class="option-item"><input type="checkbox" id="alerta_email" name="alertas_vencimiento" value="Correo electrónico"><label for="alerta_email">Correo electrónico</label></div>
+              <div class="option-item"><input type="checkbox" id="alerta_sms" name="alertas_vencimiento" value="SMS"><label for="alerta_sms">SMS</label></div>
+              <div class="option-item"><input type="checkbox" id="alerta_app" name="alertas_vencimiento" value="Notificación push en App"><label for="alerta_app">Notificación push (App)</label></div>
+              <div class="option-item"><input type="checkbox" id="alerta_panel" name="alertas_vencimiento" value="Solo aviso visual en recepción"><label for="alerta_panel">Solo aviso en recepción</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1.15rem;">
+            <label class="field-label" for="mem_notas">Detalles adicionales sobre promociones, descuentos o reglas especiales</label>
+            <textarea id="mem_notas" name="mem_notas" placeholder="Ej. Descuento por referidos, recargo por pago tardío, transferencia de plan a otro socio..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 5 -->
+        <section class="form-section" id="sec-5" data-section-title="5. Control de Acceso y Hardware">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">5</div>
+            <div>
+              <h2>Control de Acceso y Hardware</h2>
+              <p>Validación de entrada de socios, bloqueo de morosos e integración con dispositivos físicos.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Método de control de acceso deseado</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="acc_manual" name="acceso_metodo" value="Recepción manual (cédula/DNI o nombre)"><label for="acc_manual">Recepción manual (DNI/nombre)</label></div>
+              <div class="option-item"><input type="checkbox" id="acc_qr" name="acceso_metodo" value="Código QR (en celular o carnet)" data-complexity="1" data-factor="Acceso QR"><label for="acc_qr">Código QR (celular / carnet)</label></div>
+              <div class="option-item"><input type="checkbox" id="acc_rfid" name="acceso_metodo" value="Tarjeta / pulsera RFID o NFC" data-complexity="2" data-factor="RFID/NFC"><label for="acc_rfid">Tarjeta / pulsera RFID</label></div>
+              <div class="option-item"><input type="checkbox" id="acc_huella" name="acceso_metodo" value="Lector de huella biométrica" data-complexity="4" data-factor="Biometría huella"><label for="acc_huella">Huella biométrica <span class="option-tag">Hardware</span></label></div>
+              <div class="option-item"><input type="checkbox" id="acc_facial" name="acceso_metodo" value="Reconocimiento facial" data-complexity="5" data-factor="Reconocimiento facial"><label for="acc_facial">Reconocimiento facial <span class="option-tag">Hardware</span></label></div>
+              <div class="option-item"><input type="checkbox" id="acc_torniquete" name="acceso_metodo" value="Apertura automática de torniquete / molinete / puerta magnética" data-complexity="4" data-factor="Torniquete/Puerta"><label for="acc_torniquete">Torniquete / puerta magnética <span class="option-tag">Hardware</span></label></div>
+            </div>
+          </fieldset>
+
+          <div class="grid-2" style="margin-top: 1.15rem;">
+            <div class="field">
+              <label class="field-label" for="acc_hardware_actual">¿Ya poseen hardware instalado? Indique marca y modelo</label>
+              <input type="text" id="acc_hardware_actual" name="acc_hardware_actual" placeholder="Ej. ZKTeco SpeedFace V5L, DigitalPersona U.are.U 4500, o ninguno">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="acc_bloqueo">Bloqueo automático a morosos y control de aforo</label>
+              <select id="acc_bloqueo" name="acc_bloqueo">
+                <option value="">Seleccione una opción...</option>
+                <option value="Bloqueo estricto automático al vencer">Bloqueo estricto automático al vencer</option>
+                <option value="Permitir X días de gracia y luego bloquear">Permitir días de gracia y luego bloquear</option>
+                <option value="Solo alerta sonora/visual en recepción (sin bloqueo físico)">Solo alerta visual/sonora en recepción</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="field-group" style="margin-top: 1.15rem;">
+            <legend>Controles adicionales de acceso</legend>
+            <div class="options-inline">
+              <div class="option-item"><input type="checkbox" id="acc_aforo" name="acceso_extras" value="Control de aforo en tiempo real (registro de entrada y salida)"><label for="acc_aforo">Control de aforo (entrada y salida)</label></div>
+              <div class="option-item"><input type="checkbox" id="acc_antipassback" name="acceso_extras" value="Anti-passback (evitar doble ingreso con mismo pase)"><label for="acc_antipassback">Anti-passback (evitar pase prestado)</label></div>
+              <div class="option-item"><input type="checkbox" id="acc_staff_asist" name="acceso_extras" value="Control de asistencia de empleados/entrenadores"><label for="acc_staff_asist">Asistencia de staff/entrenadores</label></div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- SECCIÓN 6 -->
+        <section class="form-section" id="sec-6" data-section-title="6. Cobros, Caja y Facturación">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">6</div>
+            <div>
+              <h2>Cobros, Caja y Facturación</h2>
+              <p>Medios de pago, control financiero diario, impuestos y comisiones.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Métodos de pago aceptados</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="pago_efectivo" name="metodos_pago" value="Efectivo (moneda local / divisas)"><label for="pago_efectivo">Efectivo (local / divisas)</label></div>
+              <div class="option-item"><input type="checkbox" id="pago_transf" name="metodos_pago" value="Transferencia bancaria"><label for="pago_transf">Transferencia bancaria</label></div>
+              <div class="option-item"><input type="checkbox" id="pago_pos" name="metodos_pago" value="Tarjeta débito/crédito (punto de venta físico)"><label for="pago_pos">Tarjeta / POS físico</label></div>
+              <div class="option-item"><input type="checkbox" id="pago_movil" name="metodos_pago" value="Pago Móvil / Zelle / Binance / Nequi / Yape"><label for="pago_movil">Pago Móvil / Zelle / billeteras</label></div>
+              <div class="option-item"><input type="checkbox" id="pago_online" name="metodos_pago" value="Pagos online con pasarela (Stripe, MercadoPago, PayPal, etc.)" data-complexity="3" data-factor="Pasarela online"><label for="pago_online">Pasarela online (Stripe/MP) <span class="option-tag">Integración</span></label></div>
+              <div class="option-item"><input type="checkbox" id="pago_recurrente" name="metodos_pago" value="Cobros recurrentes / débito automático en tarjeta" data-complexity="3" data-factor="Cobro recurrente"><label for="pago_recurrente">Cobro recurrente automático <span class="option-tag">Avanzado</span></label></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Funciones de caja y administración financiera</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="fin_parciales" name="finanzas_funciones" value="Pagos parciales / abonos y cuentas por cobrar"><label for="fin_parciales">Pagos parciales / abonos</label></div>
+              <div class="option-item"><input type="checkbox" id="fin_multimoneda" name="finanzas_funciones" value="Manejo multimoneda / tasa de cambio diaria" data-complexity="2" data-factor="Multimoneda"><label for="fin_multimoneda">Multimoneda / tasa diaria</label></div>
+              <div class="option-item"><input type="checkbox" id="fin_cierre" name="finanzas_funciones" value="Apertura y cierre de caja por turno / cajero"><label for="fin_cierre">Cierre de caja por turno</label></div>
+              <div class="option-item"><input type="checkbox" id="fin_gastos" name="finanzas_funciones" value="Registro de gastos operativos y egresos"><label for="fin_gastos">Registro de gastos operativos</label></div>
+              <div class="option-item"><input type="checkbox" id="fin_comisiones" name="finanzas_funciones" value="Cálculo de comisiones para entrenadores / vendedores"><label for="fin_comisiones">Comisiones de entrenadores</label></div>
+              <div class="option-item"><input type="checkbox" id="fin_recibos" name="finanzas_funciones" value="Recibos digitales (PDF / WhatsApp) o ticket térmico"><label for="fin_recibos">Recibos digitales / ticket 80mm</label></div>
+            </div>
+          </fieldset>
+
+          <div class="grid-2" style="margin-top: 1.15rem;">
+            <div class="field">
+              <label class="field-label" for="fin_facturacion">¿Requiere facturación electrónica o impresora fiscal?</label>
+              <select id="fin_facturacion" name="fin_facturacion" data-complexity-select="facturacion">
+                <option value="">Seleccione una opción...</option>
+                <option value="No, solo recibos/comprobantes internos">No, solo recibos/comprobantes internos</option>
+                <option value="Impresora fiscal local">Sí, integración con impresora fiscal</option>
+                <option value="Facturación electrónica oficial (DIAN/SAT/AFIP/SUNAT/SENIAT/etc.)">Sí, facturación electrónica oficial del país</option>
+                <option value="Exportar datos a software contable externo">No directo, pero exportar a software contable</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="fin_fiscal_detalle">País / ente tributario o proveedor fiscal (si aplica)</label>
+              <input type="text" id="fin_fiscal_detalle" name="fin_fiscal_detalle" placeholder="Ej. Venezuela (SENIAT / imprenta digital), Colombia (DIAN), México (CFDI)...">
+            </div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 7 -->
+        <section class="form-section" id="sec-7" data-section-title="7. Clases Grupales, Entrenadores y Rutinas">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">7</div>
+            <div>
+              <h2>Clases Grupales, Entrenadores y Rutinas</h2>
+              <p>Gestión de agendas, cupos por clase y seguimiento deportivo del socio.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Módulos deportivos requeridos</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="dep_reservas" name="deportivo_modulos" value="Reserva de clases grupales con control de cupos" data-complexity="2" data-factor="Reserva de clases"><label for="dep_reservas">Reserva de clases con cupos</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_espera" name="deportivo_modulos" value="Lista de espera automática si la clase está llena"><label for="dep_espera">Lista de espera automática</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_penalizacion" name="deportivo_modulos" value="Penalización por inasistencia / cancelación tardía"><label for="dep_penalizacion">Penalización por falta</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_agenda_pt" name="deportivo_modulos" value="Agenda de entrenadores personales (sesiones 1 a 1)" data-complexity="1" data-factor="Agenda entrenadores"><label for="dep_agenda_pt">Agenda entrenadores personales</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_rutinas" name="deportivo_modulos" value="Creación y asignación de rutinas de entrenamiento" data-complexity="2" data-factor="Módulo de rutinas"><label for="dep_rutinas">Creación de rutinas</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_progreso" name="deportivo_modulos" value="Seguimiento físico (peso, medidas, IMC, fotos progreso)" data-complexity="1" data-factor="Seguimiento físico"><label for="dep_progreso">Seguimiento físico y medidas</label></div>
+              <div class="option-item"><input type="checkbox" id="dep_no_aplica" name="deportivo_modulos" value="No aplica (solo acceso libre a sala)"><label for="dep_no_aplica">No aplica (solo acceso libre)</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1.15rem;">
+            <label class="field-label" for="dep_notas">Comentarios sobre clases, entrenadores o evaluaciones físicas</label>
+            <textarea id="dep_notas" name="dep_notas" placeholder="Ej. Reserva de bicicleta específica en spinning, biblioteca de ejercicios con videos, planes nutricionales..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 8 -->
+        <section class="form-section" id="sec-8" data-section-title="8. Punto de Venta (POS) e Inventario">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">8</div>
+            <div>
+              <h2>Punto de Venta (POS) e Inventario</h2>
+              <p>Venta de productos complementarios, servicios adicionales y control de stock.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>¿Qué productos o servicios adicionales venden en el gimnasio?</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="pos_bebidas" name="pos_items" value="Bebidas / agua / café / batidos" data-complexity="1" data-factor="Módulo POS"><label for="pos_bebidas">Bebidas / bar proteico</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_suplementos" name="pos_items" value="Suplementos deportivos (proteínas, creatina, etc.)" data-complexity="1" data-factor="Venta suplementos"><label for="pos_suplementos">Suplementos deportivos</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_merch" name="pos_items" value="Ropa deportiva / merchandising / accesorios"><label for="pos_merch">Ropa / merchandising</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_lockers" name="pos_items" value="Alquiler de lockers / casilleros / toallas"><label for="pos_lockers">Alquiler de lockers / toallas</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_stock" name="pos_items" value="Control de inventario con alertas de stock mínimo" data-complexity="2" data-factor="Control de stock"><label for="pos_stock">Control de stock y alertas</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_barcode" name="pos_items" value="Lectura de código de barras"><label for="pos_barcode">Lector código de barras</label></div>
+              <div class="option-item"><input type="checkbox" id="pos_no" name="pos_items" value="No vendemos productos (solo membresías)"><label for="pos_no">No aplica (solo membresías)</label></div>
+            </div>
+          </fieldset>
+        </section>
+
+        <!-- SECCIÓN 9 -->
+        <section class="form-section" id="sec-9" data-section-title="9. Plataformas, Integraciones y Migración">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">9</div>
+            <div>
+              <h2>Plataformas, Integraciones y Migración</h2>
+              <p>Canales digitales requeridos, migración de datos existentes y exigencias técnicas.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Plataformas y canales requeridos</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="plat_web" name="plataformas" value="Panel web administrativo (PC / Tablet)" checked><label for="plat_web">Panel web administrativo</label></div>
+              <div class="option-item"><input type="checkbox" id="plat_pwa" name="plataformas" value="Portal / Web App (PWA) para socios" data-complexity="2" data-factor="Portal/PWA socios"><label for="plat_pwa">Portal web / PWA socios</label></div>
+              <div class="option-item"><input type="checkbox" id="plat_app_nativa" name="plataformas" value="App móvil nativa propia (Android e iOS en tiendas)" data-complexity="5" data-factor="App móvil nativa"><label for="plat_app_nativa">App móvil Android/iOS <span class="option-tag">Alto impacto</span></label></div>
+              <div class="option-item"><input type="checkbox" id="plat_autoinscripcion" name="plataformas" value="Portal de autoinscripción y pago online para nuevos socios" data-complexity="2" data-factor="Autoinscripción online"><label for="plat_autoinscripcion">Autoinscripción online</label></div>
+              <div class="option-item"><input type="checkbox" id="plat_multisucursal" name="plataformas" value="Gestión multi-sucursal centralizada" data-complexity="4" data-factor="Multi-sucursal"><label for="plat_multisucursal">Multi-sucursal <span class="option-tag">Avanzado</span></label></div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend>Requisitos técnicos, integraciones y migración</legend>
+            <div class="options-grid">
+              <div class="option-item"><input type="checkbox" id="tec_whatsapp" name="tecnicos" value="Integración oficial con WhatsApp Business API" data-complexity="3" data-factor="WhatsApp API"><label for="tec_whatsapp">WhatsApp Business API</label></div>
+              <div class="option-item"><input type="checkbox" id="tec_migracion" name="tecnicos" value="Migración de base de datos / Excel existente" data-complexity="2" data-factor="Migración datos"><label for="tec_migracion">Migración de Excel / BD</label></div>
+              <div class="option-item"><input type="checkbox" id="tec_offline" name="tecnicos" value="Modo offline / operación local ante cortes de internet" data-complexity="3" data-factor="Modo offline"><label for="tec_offline">Modo offline (cortes internet)</label></div>
+              <div class="option-item"><input type="checkbox" id="tec_roles" name="tecnicos" value="Roles y permisos granulares (dueño, gerente, recepcionista, entrenador)"><label for="tec_roles">Roles y permisos por usuario</label></div>
+              <div class="option-item"><input type="checkbox" id="tec_auditoria" name="tecnicos" value="Bitácora de auditoría (quién anuló pagos o editó planes)"><label for="tec_auditoria">Auditoría de cambios/caja</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1.15rem;">
+            <label class="field-label" for="tec_notas">Detalles sobre migración o integraciones con terceros</label>
+            <textarea id="tec_notas" name="tec_notas" placeholder="Ej. Formato de datos actuales, si necesitan marca blanca (logo/colores propios), dominio propio..."></textarea>
+          </div>
+        </section>
+
+        <!-- SECCIÓN 10 -->
+        <section class="form-section" id="sec-10" data-section-title="10. Presupuesto, Modelo Comercial y Plazos">
+          <div class="section-header">
+            <div class="section-number" aria-hidden="true">10</div>
+            <div>
+              <h2>Presupuesto, Modelo Comercial y Plazos</h2>
+              <p>Expectativas de inversión, modalidad de contratación y soporte post-lanzamiento.</p>
+            </div>
+          </div>
+
+          <fieldset class="field-group">
+            <legend>Modelo comercial preferido</legend>
+            <div class="options-inline">
+              <div class="option-item"><input type="radio" id="mod_medida" name="modelo_comercial" value="Desarrollo a medida (pago por proyecto / propiedad del sistema)"><label for="mod_medida">Desarrollo a medida (pago único / por fases)</label></div>
+              <div class="option-item"><input type="radio" id="mod_saas" name="modelo_comercial" value="Suscripción mensual / anual (SaaS / licencia)"><label for="mod_saas">Suscripción mensual / anual (SaaS)</label></div>
+              <div class="option-item"><input type="radio" id="mod_hibrido" name="modelo_comercial" value="Híbrido (instalación + mantenimiento mensual)"><label for="mod_hibrido">Híbrido (implementación + soporte mensual)</label></div>
+              <div class="option-item"><input type="radio" id="mod_evaluar" name="modelo_comercial" value="Abierto a evaluar ambas opciones"><label for="mod_evaluar">Evaluar opciones en la propuesta</label></div>
+            </div>
+          </fieldset>
+
+          <div class="grid-2" style="margin-top: 1.15rem;">
+            <div class="field">
+              <label class="field-label" for="pres_rango">Rango de presupuesto estimado (USD)</label>
+              <select id="pres_rango" name="pres_rango">
+                <option value="">Seleccione un rango referencial...</option>
+                <option value="Menos de $500 (o suscripción económica)">Menos de $500 (o suscripción económica)</option>
+                <option value="$500 a $1,500">$500 a $1,500</option>
+                <option value="$1,500 a $3,500">$1,500 a $3,500</option>
+                <option value="$3,500 a $7,000">$3,500 a $7,000</option>
+                <option value="Más de $7,000">Más de $7,000</option>
+                <option value="Por definir según propuesta">Por definir según propuesta</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="pres_enfoque">Enfoque de implementación preferido</label>
+              <select id="pres_enfoque" name="pres_enfoque">
+                <option value="">Seleccione una opción...</option>
+                <option value="MVP por fases (lanzar lo esencial rápido y crecer)">MVP por fases (lanzar lo esencial rápido y crecer)</option>
+                <option value="Proyecto completo en Fase 1">Todo completo en Fase 1</option>
+                <option value="Según recomendación técnica">Según recomendación técnica</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="field-group" style="margin-top: 1.15rem;">
+            <legend>Capacitación y soporte esperado</legend>
+            <div class="options-inline">
+              <div class="option-item"><input type="checkbox" id="sop_cap_remota" name="soporte" value="Capacitación remota (videollamada y videos)"><label for="sop_cap_remota">Capacitación remota</label></div>
+              <div class="option-item"><input type="checkbox" id="sop_cap_presencial" name="soporte" value="Capacitación presencial en el gimnasio"><label for="sop_cap_presencial">Capacitación presencial</label></div>
+              <div class="option-item"><input type="checkbox" id="sop_wa" name="soporte" value="Soporte técnico continuo por WhatsApp"><label for="sop_wa">Soporte por WhatsApp</label></div>
+              <div class="option-item"><input type="checkbox" id="sop_hosting" name="soporte" value="Administración de servidor, respaldos y actualizaciones"><label for="sop_hosting">Hosting, respaldos y mantenimiento</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field" style="margin-top: 1.15rem;">
+            <label class="field-label" for="pres_comentarios">Comentarios adicionales, prioridades o dudas para la cotización</label>
+            <textarea id="pres_comentarios" name="pres_comentarios" placeholder="Cualquier detalle adicional que debamos considerar para preparar la propuesta..."></textarea>
+          </div>
+        </section>
+
+        <!-- PANEL DE ACCIONES -->
+        <section class="actions-panel" aria-label="Acciones del cuestionario">
+          <h2>Exportar y preparar presupuesto</h2>
+          <p>
+            Copie el resumen estructurado para pegarlo en su herramienta de cotización, descargue el respaldo en JSON o imprima el documento en PDF.
+          </p>
+          <div class="actions-grid">
+            <button type="button" class="btn btn-primary" id="btn-copy">
+              📋 Copiar resumen para presupuesto
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-json">
+              💾 Descargar respuestas (JSON)
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-print">
+              🖨️ Imprimir / Guardar PDF
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-clear">
+              🗑️ Limpiar formulario
+            </button>
+          </div>
+        </section>
+      </form>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'gym_requirements_questionnaire_v1';
+      const form = document.getElementById('gym-requirements-form');
+      const sections = [...form.querySelectorAll('.form-section')];
+      const navLinks = [...document.querySelectorAll('#section-nav .nav-link')];
+
+      const progressFill = document.getElementById('progress-fill');
+      const progressText = document.getElementById('progress-text');
+      const saveStatusText = document.getElementById('save-status-text');
+      const topbarComplexity = document.getElementById('topbar-complexity');
+      const topbarComplexityLabel = document.getElementById('topbar-complexity-label');
+      const sidebarComplexityBadge = document.getElementById('sidebar-complexity-badge');
+      const sidebarComplexityDesc = document.getElementById('sidebar-complexity-desc');
+      const complexityFactorsList = document.getElementById('complexity-factors');
+      const printDateEl = document.getElementById('print-date');
+      const printComplexityEl = document.getElementById('print-complexity');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 3200);
+      }
+
+      /* ---------------------------------------------------------
+         1. Accessible :user-invalid ARIA Sync + Fallback
+      --------------------------------------------------------- */
+      const supportsUserInvalid = CSS.supports('selector(:user-invalid)');
+      const dirtyState = new WeakMap();
+      const flagged = new WeakSet();
+      const announced = new WeakSet();
+
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.classList.add('visually-hidden');
+      document.body.append(announcer);
+      let announceTimer;
+      let announcedField;
+
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      };
+
+      const announceError = (el) => {
+        const error = document.getElementById(el.dataset.error);
+        if (!error) return;
+        const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+          announcer.textContent = label + spokenText(error);
+        }, 500);
+      };
+
+      const syncAria = (el, announce = false) => {
+        if (!el.matches?.('input, select, textarea')) return;
+        let isInvalid = false;
+
+        if (supportsUserInvalid) {
+          isInvalid = el.matches(':user-invalid');
+        } else {
+          const state = dirtyState.get(el);
+          if (state && state.hasInteracted && state.hasBlurred) {
+            isInvalid = !el.validity.valid;
+            el.classList.toggle('user-invalid-fallback', isInvalid);
+            el.classList.toggle('user-valid-fallback', !isInvalid && el.value.trim() !== '');
+          }
+        }
+
+        if (isInvalid) {
+          if (announce && !announced.has(el)) {
+            announceError(el);
+            announced.add(el);
+          }
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          if (announcedField === el) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+          }
+        }
+      };
+
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.setAttribute('aria-invalid', 'false');
+      });
+
+      form.addEventListener('blur', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.matches?.('input, select, textarea')) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasBlurred = true;
+          dirtyState.set(el, st);
+        }
+        syncAria(el, true);
+      }, true);
+
+      form.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.matches?.('input, select, textarea')) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasInteracted = true;
+          dirtyState.set(el, st);
+        }
+        if (el.hasAttribute?.('aria-invalid')) syncAria(el);
+      });
+
+      form.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.matches?.('input, select, textarea')) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasInteracted = true;
+          dirtyState.set(el, st);
+        }
+        syncAria(el, true);
+      }, true);
+
+      /* ---------------------------------------------------------
+         2. Complexity Estimator
+      --------------------------------------------------------- */
+      function calculateComplexity() {
+        let score = 0;
+        const factors = [];
+
+        form.querySelectorAll('input[data-complexity]:checked').forEach((input) => {
+          const pts = Number(input.dataset.complexity) || 0;
+          score += pts;
+          if (input.dataset.factor) factors.push(input.dataset.factor);
+        });
+
+        const sedes = document.getElementById('gym_sedes').value;
+        if (sedes === '2 a 3 sedes') {
+          score += 4;
+          factors.push('2–3 sedes');
+        } else if (sedes === '4 o más sedes / franquicia') {
+          score += 6;
+          factors.push('4+ sedes / franquicia');
+        } else if (sedes === '1 sede ahora, planea abrir más') {
+          score += 2;
+          factors.push('Escalable multi-sede');
+        }
+
+        const socios = document.getElementById('op_socios_activos').value;
+        if (socios === '601 a 1,500 socios') {
+          score += 2;
+          factors.push('Volumen medio-alto');
+        } else if (socios === 'Más de 1,500 socios') {
+          score += 4;
+          factors.push('Alto volumen (+1,500)');
+        }
+
+        const fact = document.getElementById('fin_facturacion').value;
+        if (fact === 'Impresora fiscal local') {
+          score += 3;
+          factors.push('Impresora fiscal');
+        } else if (fact.startsWith('Facturación electrónica')) {
+          score += 4;
+          factors.push('Facturación electrónica');
+        }
+
+        let level = 'basico';
+        let label = 'Básico';
+        let desc = 'Sistema base de gestión de socios, membresías, pagos y cierre de caja.';
+
+        if (score >= 25) {
+          level = 'enterprise';
+          label = 'Enterprise';
+          desc = 'Ecosistema completo multi-sede con hardware, integraciones críticas y/o app nativa.';
+        } else if (score >= 16) {
+          level = 'avanzado';
+          label = 'Avanzado';
+          desc = 'Incluye hardware de acceso, app móvil, facturación fiscal o integraciones avanzadas.';
+        } else if (score >= 8) {
+          level = 'intermedio';
+          label = 'Intermedio';
+          desc = 'Gestión integral con módulos adicionales (reservas, POS, alertas o portal web).';
+        }
+
+        topbarComplexity.dataset.level = level;
+        topbarComplexityLabel.textContent = label;
+        sidebarComplexityBadge.dataset.level = level;
+        sidebarComplexityBadge.textContent = label;
+        sidebarComplexityDesc.textContent = desc;
+        printComplexityEl.textContent = `${label} (${score} pts)`;
+
+        complexityFactorsList.innerHTML = '';
+        const uniqueFactors = [...new Set(factors)].slice(0, 8);
+        uniqueFactors.forEach((f) => {
+          const li = document.createElement('li');
+          li.textContent = f;
+          complexityFactorsList.appendChild(li);
+        });
+
+        return { level, label, score, factors: [...new Set(factors)] };
+      }
+
+      /* ---------------------------------------------------------
+         3. Progress Tracking & Section Navigation
+      --------------------------------------------------------- */
+      function sectionHasData(sectionEl) {
+        const inputs = sectionEl.querySelectorAll('input, select, textarea');
+        for (const el of inputs) {
+          if (el.type === 'checkbox' || el.type === 'radio') {
+            if (el.checked) return true;
+          } else if (el.value.trim() !== '') {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        let completedSections = 0;
+        sections.forEach((sec) => {
+          const hasData = sectionHasData(sec);
+          if (hasData) completedSections += 1;
+          const navItem = document.querySelector(`#section-nav .nav-link[data-section="${sec.id}"]`);
+          if (navItem) navItem.classList.toggle('is-done', hasData);
+        });
+
+        const pct = Math.round((completedSections / sections.length) * 100);
+        progressFill.style.width = `${pct}%`;
+        progressText.textContent = `${pct}% (${completedSections}/${sections.length})`;
+      }
+
+      // Highlight active section on scroll
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              navLinks.forEach((link) => {
+                link.classList.toggle('is-active', link.dataset.section === entry.target.id);
+              });
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+
+        sections.forEach((sec) => observer.observe(sec));
+      }
+
+      /* ---------------------------------------------------------
+         4. Serialize, LocalStorage Auto-Save & Restore
+      --------------------------------------------------------- */
+      function serializeForm() {
+        const data = {};
+        const elements = [...form.elements].filter((el) => el.name);
+
+        elements.forEach((el) => {
+          if (el.type === 'checkbox') {
+            if (!data[el.name]) data[el.name] = [];
+            if (el.checked) data[el.name].push(el.value);
+          } else if (el.type === 'radio') {
+            if (el.checked) data[el.name] = el.value;
+          } else {
+            data[el.name] = el.value.trim();
+          }
+        });
+
+        return data;
+      }
+
+      function saveToStorage() {
+        try {
+          const payload = {
+            updatedAt: new Date().toISOString(),
+            data: serializeForm()
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          saveStatusText.textContent = `Guardado automáticamente (${hh}:${mm})`;
+        } catch (err) {
+          saveStatusText.textContent = 'No se pudo guardar localmente';
+        }
+      }
+
+      function restoreFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          const data = parsed?.data;
+          if (!data) return;
+
+          Object.entries(data).forEach(([name, value]) => {
+            const controls = form.querySelectorAll(`[name="${CSS.escape(name)}"]`);
+            if (!controls.length) return;
+
+            if (controls[0].type === 'checkbox') {
+              const selected = Array.isArray(value) ? value : [];
+              controls.forEach((cb) => {
+                cb.checked = selected.includes(cb.value);
+              });
+            } else if (controls[0].type === 'radio') {
+              controls.forEach((rb) => {
+                rb.checked = rb.value === value;
+              });
+            } else {
+              controls[0].value = value ?? '';
+            }
+          });
+
+          if (parsed.updatedAt) {
+            const d = new Date(parsed.updatedAt);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            saveStatusText.textContent = `Borrador restaurado (${hh}:${mm})`;
+          }
+        } catch (err) {
+          // Ignore malformed storage
+        }
+      }
+
+      let saveDebounce = null;
+      function handleFormChange() {
+        updateProgress();
+        calculateComplexity();
+        clearTimeout(saveDebounce);
+        saveDebounce = setTimeout(saveToStorage, 250);
+      }
+
+      form.addEventListener('input', handleFormChange);
+      form.addEventListener('change', handleFormChange);
+
+      /* ---------------------------------------------------------
+         5. Structured Summary Generator (Markdown & JSON)
+      --------------------------------------------------------- */
+      function buildStructuredData() {
+        const complexity = calculateComplexity();
+        const result = {
+          meta: {
+            titulo: 'Levantamiento de Requerimientos — Sistema para Gimnasio',
+            fecha: new Date().toLocaleString('es-ES'),
+            complejidadEstimada: complexity.label,
+            puntajeComplejidad: complexity.score,
+            factoresClave: complexity.factors
+          },
+          secciones: []
+        };
+
+        sections.forEach((sec) => {
+          const secTitle = sec.dataset.sectionTitle || sec.querySelector('h2')?.textContent.trim();
+          const items = [];
+          const processedGroups = new Set();
+
+          const controls = sec.querySelectorAll('input, select, textarea');
+          controls.forEach((el) => {
+            if (!el.name) return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+              if (processedGroups.has(el.name)) return;
+              processedGroups.add(el.name);
+
+              const fieldset = el.closest('fieldset');
+              const labelText = fieldset?.querySelector('legend')?.textContent.trim() || el.name;
+              const checked = [...sec.querySelectorAll(`[name="${CSS.escape(el.name)}"]:checked`)].map((c) => c.value);
+
+              if (checked.length > 0) {
+                items.push({
+                  campo: labelText,
+                  valor: el.type === 'radio' ? checked[0] : checked
+                });
+              }
+            } else {
+              const val = el.value.trim();
+              if (!val) return;
+              const labelEl = form.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+              const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : el.name;
+              items.push({ campo: labelText, valor: val });
+            }
+          });
+
+          if (items.length > 0) {
+            result.secciones.push({ titulo: secTitle, respuestas: items });
+          }
+        });
+
+        return result;
+      }
+
+      function generateMarkdownSummary() {
+        const structured = buildStructuredData();
+        const lines = [];
+
+        lines.push(`# ${structured.meta.titulo}`);
+        lines.push(`- **Fecha:** ${structured.meta.fecha}`);
+        lines.push(`- **Complejidad estimada:** ${structured.meta.complejidadEstimada} (${structured.meta.puntajeComplejidad} pts)`);
+        if (structured.meta.factoresClave.length) {
+          lines.push(`- **Factores clave de alcance:** ${structured.meta.factoresClave.join(', ')}`);
+        }
+        lines.push('');
+
+        if (structured.secciones.length === 0) {
+          lines.push('_No se han registrado respuestas todavía._');
+          return lines.join('\n');
+        }
+
+        structured.secciones.forEach((sec) => {
+          lines.push(`## ${sec.titulo}`);
+          sec.respuestas.forEach((item) => {
+            if (Array.isArray(item.valor)) {
+              lines.push(`- **${item.campo}:** ${item.valor.join(', ')}`);
+            } else {
+              lines.push(`- **${item.campo}:** ${item.valor}`);
+            }
+          });
+          lines.push('');
+        });
+
+        return lines.join('\n').trim();
+      }
+
+      /* ---------------------------------------------------------
+         6. Action Buttons
+      --------------------------------------------------------- */
+      document.getElementById('btn-copy').addEventListener('click', async () => {
+        const summary = generateMarkdownSummary();
+        try {
+          await navigator.clipboard.writeText(summary);
+          showToast('Resumen copiado al portapapeles en formato Markdown.');
+        } catch (err) {
+          const ta = document.createElement('textarea');
+          ta.value = summary;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Resumen copiado al portapapeles.');
+        }
+      });
+
+      document.getElementById('btn-json').addEventListener('click', () => {
+        const structured = buildStructuredData();
+        const gymName = (document.getElementById('gym_nombre').value.trim() || 'gimnasio')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/gi, '-')
+          .replace(/^-|-$/g, '');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const filename = `requerimientos-${gymName}-${dateStamp}.json`;
+
+        const blob = new Blob([JSON.stringify(structured, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Archivo descargado: ${filename}`);
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => {
+        printDateEl.textContent = new Date().toLocaleString('es-ES');
+        calculateComplexity();
+        window.print();
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        const ok = window.confirm('¿Seguro que deseas limpiar todas las respuestas del cuestionario? Esta acción borrará el borrador guardado.');
+        if (!ok) return;
+
+        form.reset();
+        localStorage.removeItem(STORAGE_KEY);
+        form.querySelectorAll('input, select, textarea').forEach((el) => {
+          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+        });
+        updateProgress();
+        calculateComplexity();
+        saveStatusText.textContent = 'Formulario limpio';
+        showToast('Formulario y borrador local limpiados.');
+      });
+
+      /* ---------------------------------------------------------
+         7. Init
+      --------------------------------------------------------- */
+      printDateEl.textContent = new Date().toLocaleDateString('es-ES');
+      restoreFromStorage();
+      updateProgress();
+      calculateComplexity();
+    })();
+  </script>
+</body>
+</html>

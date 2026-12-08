@@ -1,3 +1,33 @@
+<script>
+(function () {
+    try {
+        var cg = localStorage.getItem('collapsedGroups');
+        if (cg !== null) {
+            var parsed = JSON.parse(cg);
+            if (!Array.isArray(parsed)) {
+                localStorage.removeItem('collapsedGroups');
+            }
+        }
+    } catch (e) {
+        localStorage.removeItem('collapsedGroups');
+    }
+
+    if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !sessionStorage.getItem('cp_filament_assets_v4175')) {
+        sessionStorage.setItem('cp_filament_assets_v4175', '1');
+        var v = '?v=4.17.5.0';
+        var urls = [
+            '/js/filament/filament/app.js' + v,
+            '/js/filament/notifications/notifications.js' + v,
+            '/js/filament/support/support.js' + v,
+            '/js/filament/actions/actions.js' + v,
+            '/js/filament/schemas/schemas.js' + v,
+            '/js/filament/tables/tables.js' + v
+        ];
+        Promise.all(urls.map(function (u) { return fetch(u, { cache: 'reload' }).catch(function () {}); }))
+            .then(function () { location.reload(); });
+    }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -268,5 +298,43 @@
 
     .fi-sidebar-group {
         row-gap: calc(var(--spacing) * 0.5) !important;
+    }
+
+    /* Wizard de encuestas bien cuadrado y alineado */
+    .fi-sc-wizard {
+        border-radius: 16px !important;
+        border: 1px solid var(--vmt-line) !important;
+        overflow: hidden;
+    }
+
+    .dark .fi-sc-wizard {
+        border-color: #2e293d !important;
+    }
+
+    .fi-sc-wizard-header {
+        align-items: stretch !important;
+    }
+
+    .fi-sc-wizard-header-step {
+        display: flex !important;
+        align-items: center !important;
+    }
+
+    .fi-sc-wizard-header-step-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 0.9rem 0.75rem !important;
+        gap: 0.5rem !important;
+    }
+
+    .fi-sc-wizard-header-step-label {
+        white-space: nowrap;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+    }
+
+    .fi-fo-toggle-buttons {
+        flex-wrap: wrap !important;
+        gap: 0.5rem !important;
     }
 </style>
