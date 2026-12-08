@@ -8,6 +8,7 @@ use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', StoreDirectoryController::class)->name('home');
+Route::view('/manual-usuario', 'manual-usuario')->name('manual.usuario');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

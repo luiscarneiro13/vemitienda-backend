@@ -43,5 +43,11 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+
+        <div class="mt-4 pt-4 border-t border-[#e3deec] text-center">
+            <a class="inline-flex items-center min-h-[44px] px-2 text-sm font-medium text-[#665f74] hover:text-[#6135bc] underline rounded-[8px] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6135bc] transition-colors" href="{{ route('manual.usuario') }}" target="_blank" rel="noopener">
+                Manual de usuario
+            </a>
+        </div>
     </form>
 </x-guest-layout>
