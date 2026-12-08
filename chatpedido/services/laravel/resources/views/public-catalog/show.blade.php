@@ -186,7 +186,7 @@
     </div>
 
     {{-- Barra inferior flotante del pedido --}}
-    <div x-show="cart.length > 0 && !cartOpen" class="cartbar-floating" x-transition>
+    <div x-show="cart.length > 0 && !cartOpen && modalProduct === null && !paymentsModalOpen" class="cartbar-floating" x-transition>
         <div class="cartbar-card">
             <div class="cartbar-pill">
                 <span class="count-badge" x-text="itemCount"></span>

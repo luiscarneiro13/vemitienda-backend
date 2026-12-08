@@ -507,6 +507,7 @@
 .cat-main {
     flex: 1; /* Stitch: flex-1 */
     padding-top: 12px; /* Stitch: pt-3 */
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
     gap: 24px; /* Stitch: space-y-6 = 24px */
@@ -678,7 +679,7 @@
     max-width: 430px; /* Stitch: max-w-[430px] */
     margin: 0 auto;
     padding: 0 16px; /* Stitch: px-4 */
-    z-index: 50; /* Stitch: z-50 */
+    z-index: 40;
     pointer-events: none;
 }
 .cartbar-card {

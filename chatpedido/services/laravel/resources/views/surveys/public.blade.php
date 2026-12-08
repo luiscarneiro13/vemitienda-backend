@@ -242,25 +242,6 @@
             color: var(--muted);
         }
 
-        .submitted-banner {
-            margin-top: 14px;
-            padding: 11px 14px;
-            border-radius: var(--radius-sm);
-            background: var(--emerald-soft);
-            border: 1px solid var(--emerald-border);
-            color: #065f46;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 9px;
-            line-height: 1.45;
-        }
-
-        .submitted-banner svg {
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
         /* Progress Bar */
         .progress-block {
             margin-top: 18px;
@@ -1062,16 +1043,6 @@
                         <p class="hero-subtitle">{{ $template->name }}</p>
                     @endif
 
-                    <div id="alreadySubmittedBanner" class="submitted-banner" @if (! $submittedAtFormatted) hidden @endif>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                            <polyline points="22 4 12 14.01 9 11.01"/>
-                        </svg>
-                        <span>
-                            Ya enviaste este cuestionario el <strong id="submittedAtLabel">{{ $submittedAtFormatted }}</strong>. Si lo necesitas, puedes actualizar tus respuestas y volver a enviarlo.
-                        </span>
-                    </div>
-
                     @if ($totalSteps > 0)
                         <div class="progress-block">
                             <div class="progress-meta">
@@ -1452,8 +1423,6 @@
                 const autosaveStatus = document.getElementById('autosaveStatus');
                 const autosaveText = document.getElementById('autosaveText');
                 const submitErrorBanner = document.getElementById('submitErrorBanner');
-                const alreadySubmittedBanner = document.getElementById('alreadySubmittedBanner');
-                const submittedAtLabel = document.getElementById('submittedAtLabel');
 
                 let currentStep = 0;
                 const visitedSteps = new Set([0]);
@@ -1790,11 +1759,7 @@
                             throw new Error(`HTTP ${response.status}`);
                         }
 
-                        const data = await response.json().catch(() => ({}));
-                        if (data.submitted_at && submittedAtLabel && alreadySubmittedBanner) {
-                            submittedAtLabel.textContent = data.submitted_at;
-                            alreadySubmittedBanner.hidden = false;
-                        }
+                        await response.json().catch(() => ({}));
 
                         setSaveIndicator('saved', `Enviado ✓ ${formatLocalTime()}`);
                         workspace.hidden = true;

@@ -126,12 +126,17 @@
                     @php($branch = $store->branches->sole())
                     <a class="card" href="{{ route('public.catalog.show', ['companySlug' => $store->slug, 'branchUuid' => $branch->uuid]) }}" aria-label="Ver catálogo de {{ $store->name }}, {{ $branch->name }}">
                         <div class="card-photo">
-                            <img src="{{ $store->coverImageUrl() ?? asset('store-placeholder.svg') }}" alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
+                            <img src="{{ $store->coverImageUrl() ?? $store->logoUrl() ?? asset('store-placeholder.svg') }}" alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-fallback="{{ asset('store-placeholder.svg') }}">
                             @if ($store->store_category)<span class="category-badge">{{ $store->store_category }}</span>@endif
                         </div>
                         <div class="card-body">
                             <div class="store-title">
-                                <span class="store-logo" aria-hidden="true">{{ mb_strtoupper(mb_substr($store->name, 0, 2)) }}</span>
+                                <span class="store-logo" aria-hidden="true" style="position:relative;overflow:hidden">
+                                    {{ mb_strtoupper(mb_substr($store->name, 0, 2)) }}
+                                    @if ($store->logoUrl())
+                                        <img src="{{ $store->logoUrl() }}" alt="" loading="lazy" decoding="async" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+                                    @endif
+                                </span>
                                 <div><h3>{{ $store->name }}</h3><div class="location">{{ $branch->name }}@if ($branch->cityRecord) · {{ $branch->cityRecord->name }}@endif</div></div>
                             </div>
                             <p class="description">{{ $store->store_description ?: 'Explora nuestro catálogo y arma tu pedido.' }}</p>

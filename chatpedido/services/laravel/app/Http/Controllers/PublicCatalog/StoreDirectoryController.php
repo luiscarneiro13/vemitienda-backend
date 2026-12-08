@@ -40,7 +40,7 @@ class StoreDirectoryController extends Controller
             $storesCacheKey,
             now()->addMinutes(10),
             fn () => $this->publicStores()
-                ->select(['id', 'name', 'slug', 'store_category', 'store_description', 'cover_image_url'])
+                ->select(['id', 'name', 'slug', 'logo', 'store_category', 'store_description', 'cover_image_url'])
                 ->with(['branches' => fn ($query) => $query->withoutTenancy()
                     ->select(['id', 'company_id', 'uuid', 'name', 'city_id'])
                     ->with('cityRecord:id,name')])

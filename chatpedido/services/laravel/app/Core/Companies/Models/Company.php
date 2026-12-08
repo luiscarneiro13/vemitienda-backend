@@ -66,9 +66,19 @@ class Company extends CompanyModel implements AuditableContract
     {
         $url = $this->cover_image_url;
 
-        return $url && filter_var($url, FILTER_VALIDATE_URL) && parse_url($url, PHP_URL_SCHEME) === 'https'
-            ? $url
-            : null;
+        if (! $url) {
+            return null;
+        }
+
+        if (filter_var($url, FILTER_VALIDATE_URL)) {
+            return parse_url($url, PHP_URL_SCHEME) === 'https' ? $url : null;
+        }
+
+        if (str_contains($url, '://')) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($url);
     }
 
     public function logoUrl(): ?string

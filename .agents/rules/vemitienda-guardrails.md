@@ -1,0 +1,20 @@
+---
+description: Reglas críticas de producción, datos reales y modelo de usuarios/super_admin en Vemitienda.
+---
+
+# Reglas de Proyecto — Vemitienda
+
+## 1. Protección de Datos en Producción (Estricto)
+- En el servidor de producción existen **encuestas y datos reales activos** que **nunca deben borrarse**.
+- **PROHIBIDO** ejecutar o recomendar en producción comandos destructivos de base de datos como `php artisan migrate:fresh`, `migrate:refresh`, `migrate:reset`, `db:wipe` o `TRUNCATE` sobre tablas con datos reales.
+- Para despliegues y actualizaciones en producción, usar siempre migraciones incrementales (`php artisan migrate --force`) y limpiezas/seeders dirigidos y no destructivos.
+
+## 2. Reglas del Usuario `super_admin` y Usuarios Base
+- El `super_admin` es un rol global con acceso a todas las tiendas: **nunca debe estar asociado a ninguna compañía ni sucursal** (`company_id = null`, `current_company_id = null`, `current_branch_id = null`, sin registro en la tabla pivote `company_user`).
+- **Visibilidad:** Ningún usuario (ni dueños, ni admins, ni el propio `super_admin` en el listado de usuarios) puede ver al `super_admin` en los listados de usuarios.
+- **Borrado prohibido:** El `super_admin` **no puede ser eliminado bajo ninguna circunstancia**, ni por otros usuarios ni por sí mismo (protegido en `UserResource`, `UserPolicy`, `Gate::before` y en el modelo `User`).
+- **Usuarios base del sistema:**
+  - `superadmin@example.com` — rol `super_admin` (sin tienda asociada).
+  - `admin@example.com` — rol `store_owner` (dueño de la tienda de muestra).
+  - `user@example.com` — rol `user` (usuario común, sin tienda asociada).
+- **Tienda de muestra oficial:** `Donatello's Pizza` (`donatellos-pizza`, sembrada por `DonatellosPizzaSeeder`). No volver a incluir tiendas demo antiguas (`acme-demo`, `burger-demo`) en `DatabaseSeeder`.
