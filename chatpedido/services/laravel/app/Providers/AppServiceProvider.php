@@ -22,6 +22,7 @@ use App\Domain\Locations\Models\City;
 use App\Domain\Locations\Policies\CityPolicy;
 use App\Listeners\LogSuccessfulLogin;
 use App\Listeners\LogSuccessfulLogout;
+use App\Models\User;
 use App\Policies\AuditPolicy;
 use App\Policies\CompanyPolicy;
 use App\Policies\DatabaseNotificationPolicy;
@@ -58,6 +59,18 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::before(function ($authUser, string $ability, array $arguments = []): ?bool {
+            if (in_array($ability, ['delete', 'forceDelete'], true)) {
+                $target = $arguments[0] ?? null;
+
+                if ($target instanceof User && $target->isSuperAdmin()) {
+                    return false;
+                }
+            }
+
+            return null;
+        });
+
         Gate::define('viewApiDocs', fn ($user): bool => (bool) $user?->hasRole('super_admin'));
 
         Event::listen(Login::class, LogSuccessfulLogin::class);

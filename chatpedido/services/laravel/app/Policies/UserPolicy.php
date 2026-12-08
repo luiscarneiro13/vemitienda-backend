@@ -17,6 +17,11 @@ class UserPolicy
 
     public function view(AuthUser $authUser, User $user): bool
     {
+        // Ningún otro usuario puede ver a un super_admin
+        if ($user->isSuperAdmin() && ! $user->is($authUser)) {
+            return false;
+        }
+
         return $this->canAccessUser($authUser, $user, 'View:User');
     }
 
@@ -27,14 +32,14 @@ class UserPolicy
 
     public function update(AuthUser $authUser, User $user): bool
     {
-        // El usuario dueño de la tienda no lo puede editar el mismo dueño de la tienda
-        // (ni otro dueño o admin de la tienda; solo super_admin).
-        if ($user->hasRole('store_owner') && ! $this->isSuperAdmin($authUser)) {
+        // Ningún otro usuario puede editar a un super_admin
+        if ($user->isSuperAdmin() && ! $user->is($authUser)) {
             return false;
         }
 
-        // Si el usuario objetivo es super_admin, solo otro super_admin puede editarlo
-        if ($user->hasRole('super_admin') && ! $this->isSuperAdmin($authUser)) {
+        // El usuario dueño de la tienda no lo puede editar el mismo dueño de la tienda
+        // (ni otro dueño o admin de la tienda; solo super_admin).
+        if ($user->hasRole('store_owner') && ! $this->isSuperAdmin($authUser)) {
             return false;
         }
 
@@ -43,6 +48,11 @@ class UserPolicy
 
     public function delete(AuthUser $authUser, User $user): bool
     {
+        // Ningún usuario con rol super_admin puede ser eliminado bajo ninguna circunstancia
+        if ($user->isSuperAdmin()) {
+            return false;
+        }
+
         // Ningún usuario puede eliminarse a sí mismo
         if ($user->is($authUser) || $user->id === $authUser->id) {
             return false;
@@ -50,11 +60,6 @@ class UserPolicy
 
         // Para borrar al dueño de la tienda solo lo puede hacer el admin (super_admin)
         if ($user->hasRole('store_owner') && ! $this->isSuperAdmin($authUser)) {
-            return false;
-        }
-
-        // Para borrar a un super_admin solo lo puede hacer otro super_admin
-        if ($user->hasRole('super_admin') && ! $this->isSuperAdmin($authUser)) {
             return false;
         }
 
@@ -81,6 +86,11 @@ class UserPolicy
 
     public function forceDelete(AuthUser $authUser, User $user): bool
     {
+        // Ningún usuario con rol super_admin puede ser eliminado bajo ninguna circunstancia
+        if ($user->isSuperAdmin()) {
+            return false;
+        }
+
         if ($user->is($authUser) || $user->id === $authUser->id) {
             return false;
         }

@@ -64,6 +64,31 @@ class User extends Authenticatable implements AuditableContract, FilamentUser
     }
 
     /**
+     * Se registra en booting() —antes de bootTraits()— para ejecutarse previo
+     * al listener deleting de Spatie HasRoles (que hace roles()->detach()) y
+     * así impedir tanto el borrado como la pérdida del rol super_admin.
+     */
+    protected static function booting(): void
+    {
+        static::deleting(function (self $user): ?bool {
+            if ($user->isSuperAdmin()) {
+                return false;
+            }
+
+            return null;
+        });
+    }
+
+    public function delete(): ?bool
+    {
+        if ($this->isSuperAdmin()) {
+            return false;
+        }
+
+        return parent::delete();
+    }
+
+    /**
      * Aísla las consultas de usuarios por la empresa activa: solo son
      * visibles quienes comparten membresía (company_user) con la empresa
      * del TenantContext. Aplica a cualquier operación Eloquent —listados,
@@ -130,6 +155,11 @@ class User extends Authenticatable implements AuditableContract, FilamentUser
     public function currentBranch(): BelongsTo
     {
         return $this->belongsTo(Branch::class, 'current_branch_id');
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('super_admin');
     }
 
     public function canAccessPanel(Panel $panel): bool

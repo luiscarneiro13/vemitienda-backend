@@ -21,13 +21,11 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             CitySeeder::class,
-            CompanySeeder::class,
-            BranchSeeder::class,
+            DonatellosPizzaSeeder::class,
             UserSeeder::class,
             SettingSeeder::class,
             PlanSeeder::class,
             ModuleSeeder::class,
-            DemoStoreSeeder::class,
         ]);
     }
 }
