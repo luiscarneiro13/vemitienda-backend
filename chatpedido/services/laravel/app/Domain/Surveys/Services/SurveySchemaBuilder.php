@@ -283,20 +283,23 @@ class SurveySchemaBuilder
             'number' => TextInput::make($key)
                 ->label($label)
                 ->numeric()
-                ->placeholder($placeholder ?? 'Ingresa una cantidad...'),
+                ->placeholder($placeholder ?? 'Ingresa una cantidad...')
+                ->live(debounce: 700),
 
             'textarea' => Textarea::make($key)
                 ->label($label)
                 ->rows(2)
                 ->autosize()
                 ->placeholder($placeholder ?? 'Escribe aquí las observaciones...')
+                ->live(debounce: 700)
                 ->columnSpanFull(),
 
             'select' => Select::make($key)
                 ->label($label)
                 ->options($options)
                 ->searchable()
-                ->placeholder($placeholder ?? 'Seleccione una opción...'),
+                ->placeholder($placeholder ?? 'Seleccione una opción...')
+                ->live(),
 
             'radio' => count($options) <= 4
                 ? ToggleButtons::make($key)
@@ -304,11 +307,13 @@ class SurveySchemaBuilder
                     ->options($options)
                     ->inline()
                     ->grouped(false)
+                    ->live()
                     ->columnSpanFull()
                 : Radio::make($key)
                     ->label($label)
                     ->options($options)
                     ->columns(['default' => 1, 'md' => 2])
+                    ->live()
                     ->columnSpanFull(),
 
             'checkbox_list' => CheckboxList::make($key)
@@ -317,23 +322,29 @@ class SurveySchemaBuilder
                 ->columns(['default' => 1, 'md' => 2])
                 ->gridDirection('row')
                 ->bulkToggleable()
+                ->live()
                 ->columnSpanFull(),
 
             'date' => DatePicker::make($key)
                 ->label($label)
                 ->native(false)
-                ->placeholder($placeholder ?? 'Selecciona una fecha...'),
+                ->placeholder($placeholder ?? 'Selecciona una fecha...')
+                ->live(),
 
             'toggle' => Toggle::make($key)
-                ->label($label),
+                ->label($label)
+                ->live(),
 
             default => TextInput::make($key)
                 ->label($label)
-                ->placeholder($placeholder ?? 'Escribe una respuesta...'),
+                ->placeholder($placeholder ?? 'Escribe una respuesta...')
+                ->live(debounce: 700),
         };
 
-        if ($helperText !== null && method_exists($component, 'helperText')) {
-            $component->helperText($helperText);
+        $effectiveHelperText = $helperText ?? $placeholder;
+
+        if ($effectiveHelperText !== null && $effectiveHelperText !== '' && method_exists($component, 'helperText')) {
+            $component->helperText(new \Illuminate\Support\HtmlString('<small>' . e($effectiveHelperText) . '</small>'));
         }
 
         if ($required && method_exists($component, 'required')) {

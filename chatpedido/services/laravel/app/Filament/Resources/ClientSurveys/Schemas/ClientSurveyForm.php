@@ -108,8 +108,10 @@ class ClientSurveyForm
                                         TextInput::make('title')
                                             ->label('Título de la encuesta')
                                             ->placeholder('Levantamiento — Nombre del Gimnasio')
+                                            ->helperText(new \Illuminate\Support\HtmlString('<small>Levantamiento — Nombre del Gimnasio</small>'))
                                             ->required()
                                             ->maxLength(255)
+                                            ->live(debounce: 700)
                                             ->columnSpanFull(),
 
                                         ToggleButtons::make('status')
@@ -119,6 +121,7 @@ class ClientSurveyForm
                                             ->grouped(false)
                                             ->default(ClientSurvey::STATUS_IN_PROGRESS)
                                             ->required()
+                                            ->live()
                                             ->columnSpanFull(),
                                     ]),
                             ]),
@@ -136,6 +139,8 @@ class ClientSurveyForm
                                             ->rows(4)
                                             ->autosize()
                                             ->placeholder('Observaciones comerciales, riesgos técnicos, estimación preliminar...')
+                                            ->helperText(new \Illuminate\Support\HtmlString('<small>Observaciones comerciales, riesgos técnicos, estimación preliminar...</small>'))
+                                            ->live(debounce: 700)
                                             ->columnSpanFull(),
                                     ]),
                             ]),

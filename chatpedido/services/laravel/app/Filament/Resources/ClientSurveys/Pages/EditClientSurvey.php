@@ -13,6 +13,49 @@ class EditClientSurvey extends EditRecord
 {
     protected static string $resource = ClientSurveyResource::class;
 
+    public function updated(string $property): void
+    {
+        if (! str_starts_with($property, 'data.') || ! $this->record instanceof ClientSurvey) {
+            return;
+        }
+
+        try {
+            $raw = $this->form->getRawState();
+            $payload = [];
+
+            if (filled($raw['prospect_client_id'] ?? null)) {
+                $payload['prospect_client_id'] = (int) $raw['prospect_client_id'];
+            }
+
+            if (filled($raw['template_id'] ?? null)) {
+                $payload['template_id'] = (int) $raw['template_id'];
+            }
+
+            if (filled($raw['title'] ?? null)) {
+                $payload['title'] = (string) $raw['title'];
+            }
+
+            if (filled($raw['status'] ?? null)) {
+                $payload['status'] = (string) $raw['status'];
+            }
+
+            if (array_key_exists('internal_notes', $raw)) {
+                $payload['internal_notes'] = $raw['internal_notes'];
+            }
+
+            if (array_key_exists('answers', $raw) && is_array($raw['answers'])) {
+                $payload['answers'] = $raw['answers'];
+            }
+
+            if ($payload !== []) {
+                $this->record->fill($payload);
+                $this->record->save();
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     protected function getHeaderActions(): array
     {
         return [
