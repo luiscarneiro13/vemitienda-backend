@@ -10,6 +10,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -20,10 +21,62 @@ class CompanyForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(['default' => 1, 'lg' => 12])
             ->components([
+                // Fila 1 (12 cols): Marca, Logo y Presentación
+                Section::make('Marca, Logo y Presentación')
+                    ->description('Logo oficial, descripción y fotos que verán los clientes en el catálogo y en el directorio.')
+                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'md' => 12])
+                    ->schema([
+                        FileUpload::make('logo')
+                            ->label('Logo de la tienda')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('logos')
+                            ->visibility('public')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(5120)
+                            ->imageEditor()
+                            ->imageEditorAspectRatios(['1:1'])
+                            ->imageCropAspectRatio('1:1')
+                            ->imageResizeMode('cover')
+                            ->imageResizeTargetWidth('512')
+                            ->imageResizeTargetHeight('512')
+                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(SquareWebpImageProcessor::class)->store($file, 'logos', 512))
+                            ->helperText('Formato cuadrado (1:1). Puedes recortar y hacer zoom antes de subir; se convertirá automáticamente a WebP.')
+                            ->columnSpan(['default' => 1, 'md' => 3]),
+
+                        Grid::make(['default' => 1, 'sm' => 2])
+                            ->columnSpan(['default' => 1, 'md' => 9])
+                            ->schema([
+                                TextInput::make('store_category')
+                                    ->label('Categoría del comercio')
+                                    ->placeholder('Ej: Hamburguesas, Pizzería, Cafetería, Farmacia, Ferretería')
+                                    ->maxLength(100),
+                                TextInput::make('cover_image_url')
+                                    ->label('URL de la foto de portada (opcional)')
+                                    ->url()
+                                    ->rules(['nullable', 'url:https'])
+                                    ->maxLength(2048)
+                                    ->helperText('Enlace HTTPS a una imagen pública para la tarjeta de tu tienda en el directorio.'),
+                                Textarea::make('store_description')
+                                    ->label('Descripción de la tienda')
+                                    ->placeholder('Describe brevemente tu especialidad, propuesta culinaria o productos...')
+                                    ->rows(3)
+                                    ->maxLength(500)
+                                    ->columnSpanFull()
+                                    ->helperText('Se muestra en la portada de ChatPedido y en la cabecera de información del catálogo.'),
+                            ]),
+                    ]),
+
+                // Fila 2 (6 + 6 cols): Identidad y Datos Fiscales + Recepción de Pedidos y Catálogo Web
                 Section::make('Identidad y Datos Fiscales')
                     ->description('Nombre comercial, RIF y correos de contacto.')
-                    ->columns(2)
+                    ->columnSpan(['default' => 1, 'lg' => 6])
+                    ->extraAttributes(['class' => 'h-full'])
+                    ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         TextInput::make('name')
                             ->label('Nombre de la tienda')
@@ -55,7 +108,9 @@ class CompanyForm
 
                 Section::make('Recepción de Pedidos y Catálogo Web')
                     ->description('Canal de WhatsApp para pedidos de clientes, ciudad y enlace público del catálogo.')
-                    ->columns(2)
+                    ->columnSpan(['default' => 1, 'lg' => 6])
+                    ->extraAttributes(['class' => 'h-full'])
+                    ->columns(['default' => 1, 'sm' => 2])
                     ->schema([
                         TextInput::make('whatsapp_number')
                             ->label('WhatsApp para pedidos')
@@ -96,47 +151,6 @@ class CompanyForm
                                     ->url(fn ($state) => $state, shouldOpenInNewTab: true)
                                     ->visible(fn ($state) => ! empty($state))
                             ),
-                    ]),
-
-                Section::make('Marca, Logo y Presentación')
-                    ->description('Logo oficial, descripción y fotos que verán los clientes en el catálogo y en el directorio.')
-                    ->columns(2)
-                    ->schema([
-                        FileUpload::make('logo')
-                            ->label('Logo de la tienda')
-                            ->image()
-                            ->avatar()
-                            ->disk('public')
-                            ->directory('logos')
-                            ->visibility('public')
-                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                            ->maxSize(5120)
-                            ->imageEditor()
-                            ->imageEditorAspectRatios(['1:1'])
-                            ->imageCropAspectRatio('1:1')
-                            ->imageResizeMode('cover')
-                            ->imageResizeTargetWidth('512')
-                            ->imageResizeTargetHeight('512')
-                            ->saveUploadedFileUsing(fn (TemporaryUploadedFile $file): string => app(SquareWebpImageProcessor::class)->store($file, 'logos', 512))
-                            ->helperText('Formato cuadrado (1:1). Puedes recortar y hacer zoom antes de subir; se convertirá automáticamente a WebP.'),
-                        TextInput::make('store_category')
-                            ->label('Categoría del comercio')
-                            ->placeholder('Ej: Hamburguesas, Pizzería, Cafetería, Farmacia, Ferretería')
-                            ->maxLength(100),
-                        Textarea::make('store_description')
-                            ->label('Descripción de la tienda')
-                            ->placeholder('Describe brevemente tu especialidad, propuesta culinaria o productos...')
-                            ->rows(3)
-                            ->maxLength(500)
-                            ->columnSpanFull()
-                            ->helperText('Se muestra en la portada de ChatPedido y en la cabecera de información del catálogo.'),
-                        TextInput::make('cover_image_url')
-                            ->label('URL de la foto de portada (opcional)')
-                            ->url()
-                            ->rules(['nullable', 'url:https'])
-                            ->maxLength(2048)
-                            ->helperText('Enlace HTTPS a una imagen pública para la tarjeta de tu tienda en el directorio.')
-                            ->columnSpanFull(),
                     ]),
             ]);
     }
