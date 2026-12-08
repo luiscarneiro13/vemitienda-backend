@@ -47,10 +47,24 @@
             inline-size: 100%;
         }
 
-        /* Barra de búsqueda */
+        /* Barra de herramientas / búsqueda (3 cols en pantallas grandes sobre grid de 12) */
+        .cp-catalogs-toolbar {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 16px;
+            inline-size: 100%;
+        }
+
         .cp-catalogs-search {
             position: relative;
+            grid-column: span 12 / span 12;
             inline-size: 100%;
+        }
+
+        @media (min-width: 1024px) {
+            .cp-catalogs-search {
+                grid-column: span 3 / span 3;
+            }
         }
 
         .cp-catalogs-search__icon {
@@ -415,7 +429,8 @@
     </style>
 
     <div class="cp-catalogs-wrapper">
-        <div class="cp-catalogs-search">
+        <div class="cp-catalogs-toolbar">
+            <div class="cp-catalogs-search">
             <svg class="cp-catalogs-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"></circle>
                 <path d="m20 20-3.5-3.5"></path>
@@ -444,6 +459,7 @@
                     </svg>
                 </button>
             @endif
+            </div>
         </div>
 
         @if ($catalogs->isEmpty())
