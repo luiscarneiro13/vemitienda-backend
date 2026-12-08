@@ -56,6 +56,10 @@ echo ">> Ejecutando migraciones..."
 docker exec "$APP_CONTAINER" php artisan migrate --force
 
 echo ""
+echo ">> Cacheando configuración, rutas y vistas..."
+docker exec "$APP_CONTAINER" php artisan optimize
+
+echo ""
 echo ">> queue:work corre como servicio 'queue-worker' administrado por docker-compose (restart: unless-stopped), no requiere inicio manual."
 
 echo ""
