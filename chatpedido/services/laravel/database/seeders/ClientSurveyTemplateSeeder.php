@@ -44,13 +44,6 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'visible_if' => ['field' => 'current_system', 'in' => ['software_local', 'software_nube']],
                                 ],
                                 [
-                                    'key' => 'current_monthly_cost',
-                                    'label' => 'Costo mensual actual del sistema/herramientas',
-                                    'type' => 'text',
-                                    'placeholder' => 'Ej. $40/mes o $0',
-                                    'visible_if' => ['field' => 'current_system', 'in' => ['software_local', 'software_nube']],
-                                ],
-                                [
                                     'key' => 'main_pain_points',
                                     'label' => 'Principales problemas / dolores actuales',
                                     'type' => 'checkbox_list',
@@ -246,13 +239,11 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'options' => [
                                         'whatsapp' => 'WhatsApp (vencimiento, bienvenida, cumpleaños)',
                                         'email' => 'Correo electrónico',
-                                        'sms' => 'SMS',
                                         'push' => 'Notificación Push en App',
                                     ],
                                     'complexity_weights' => [
                                         'whatsapp' => 3,
                                         'email' => 1,
-                                        'sms' => 2,
                                         'push' => 3,
                                     ],
                                 ],
@@ -263,30 +254,10 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'options' => [
                                         'foto' => 'Foto del miembro desde webcam/móvil',
                                         'ficha_medica' => 'Ficha médica / antecedentes y contacto de emergencia',
-                                        'contrato_digital' => 'Firma de contrato / exoneración digital',
                                         'documentos' => 'Adjuntar cédula / certificado médico',
                                     ],
                                     'complexity_weights' => [
                                         'ficha_medica' => 1,
-                                        'contrato_digital' => 2,
-                                    ],
-                                ],
-                                [
-                                    'key' => 'sales_and_retention',
-                                    'label' => 'Ventas y retención',
-                                    'type' => 'checkbox_list',
-                                    'options' => [
-                                        'pase_prueba' => 'Pases de prueba / día gratis',
-                                        'prospectos' => 'Seguimiento de prospectos (leads)',
-                                        'referidos' => 'Programa de referidos',
-                                        'promociones' => 'Cupones, promociones y descuentos',
-                                        'reactivacion' => 'Campañas para reactivar miembros inactivos',
-                                    ],
-                                    'complexity_weights' => [
-                                        'prospectos' => 2,
-                                        'referidos' => 2,
-                                        'promociones' => 1,
-                                        'reactivacion' => 2,
                                     ],
                                 ],
                             ],
@@ -307,14 +278,12 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'qr' => 'Código QR (desde teléfono o carnet)',
                                         'rfid' => 'Tarjeta / pulsera RFID',
                                         'huella' => 'Lector biométrico de huella',
-                                        'facial' => 'Reconocimiento facial',
                                         'torniquete' => 'Integración con torniquete o puerta magnética',
                                     ],
                                     'complexity_weights' => [
                                         'qr' => 2,
                                         'rfid' => 3,
                                         'huella' => 4,
-                                        'facial' => 5,
                                         'torniquete' => 5,
                                     ],
                                 ],
@@ -322,8 +291,8 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'key' => 'existing_hardware',
                                     'label' => 'Hardware existente (marca, modelo, cantidad)',
                                     'type' => 'textarea',
-                                    'placeholder' => 'Ej. Torniquete ZKTeco TS1000 Pro, lector facial Hikvision, impresora térmica 80mm...',
-                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['qr', 'rfid', 'huella', 'facial', 'torniquete']],
+                                    'placeholder' => 'Ej. Torniquete ZKTeco TS1000 Pro, lector de huella ZKTeco, impresora térmica 80mm...',
+                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['qr', 'rfid', 'huella', 'torniquete']],
                                 ],
                                 [
                                     'key' => 'hardware_provider',
@@ -334,7 +303,7 @@ class ClientSurveyTemplateSeeder extends Seeder
                                         'nosotros' => 'Lo proveemos nosotros (cotizar aparte)',
                                         'ya_tiene' => 'Ya lo tiene instalado',
                                     ],
-                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['rfid', 'huella', 'facial', 'torniquete']],
+                                    'visible_if' => ['field' => 'access_control_method', 'in' => ['rfid', 'huella', 'torniquete']],
                                 ],
                                 [
                                     'key' => 'block_overdue_members',
@@ -541,13 +510,11 @@ class ClientSurveyTemplateSeeder extends Seeder
                                     'options' => [
                                         'reservas_cupo' => 'Reserva de clases con cupo máximo',
                                         'lista_espera' => 'Lista de espera automática',
-                                        'penalizaciones' => 'Penalización por inasistencia / cancelación tardía',
                                         'check_in_clase' => 'Control de asistencia por clase desde el móvil del instructor',
                                     ],
                                     'complexity_weights' => [
                                         'reservas_cupo' => 2,
                                         'lista_espera' => 2,
-                                        'penalizaciones' => 2,
                                     ],
                                 ],
                                 [

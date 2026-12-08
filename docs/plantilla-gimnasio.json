@@ -30,19 +30,6 @@
                     "placeholder": "Ej. GymMaster, Trainingym, sistema propio..."
                 },
                 {
-                    "key": "current_monthly_cost",
-                    "type": "text",
-                    "label": "Costo mensual actual del sistema/herramientas",
-                    "visible_if": {
-                        "in": [
-                            "software_local",
-                            "software_nube"
-                        ],
-                        "field": "current_system"
-                    },
-                    "placeholder": "Ej. $40/mes o $0"
-                },
-                {
                     "key": "main_pain_points",
                     "type": "checkbox_list",
                     "label": "Principales problemas / dolores actuales",
@@ -262,13 +249,11 @@
                     "type": "checkbox_list",
                     "label": "Recordatorios automáticos deseados",
                     "options": {
-                        "sms": "SMS",
                         "push": "Notificación Push en App",
                         "email": "Correo electrónico",
                         "whatsapp": "WhatsApp (vencimiento, bienvenida, cumpleaños)"
                     },
                     "complexity_weights": {
-                        "sms": 2,
                         "push": 3,
                         "email": 1,
                         "whatsapp": 3
@@ -281,30 +266,10 @@
                     "options": {
                         "foto": "Foto del miembro desde webcam/móvil",
                         "documentos": "Adjuntar cédula / certificado médico",
-                        "ficha_medica": "Ficha médica / antecedentes y contacto de emergencia",
-                        "contrato_digital": "Firma de contrato / exoneración digital"
+                        "ficha_medica": "Ficha médica / antecedentes y contacto de emergencia"
                     },
                     "complexity_weights": {
-                        "ficha_medica": 1,
-                        "contrato_digital": 2
-                    }
-                },
-                {
-                    "key": "sales_and_retention",
-                    "type": "checkbox_list",
-                    "label": "Ventas y retención",
-                    "options": {
-                        "referidos": "Programa de referidos",
-                        "prospectos": "Seguimiento de prospectos (leads)",
-                        "pase_prueba": "Pases de prueba / día gratis",
-                        "promociones": "Cupones, promociones y descuentos",
-                        "reactivacion": "Campañas para reactivar miembros inactivos"
-                    },
-                    "complexity_weights": {
-                        "referidos": 2,
-                        "prospectos": 2,
-                        "promociones": 1,
-                        "reactivacion": 2
+                        "ficha_medica": 1
                     }
                 }
             ],
@@ -321,7 +286,6 @@
                     "options": {
                         "qr": "Código QR (desde teléfono o carnet)",
                         "rfid": "Tarjeta / pulsera RFID",
-                        "facial": "Reconocimiento facial",
                         "huella": "Lector biométrico de huella",
                         "manual": "Validación manual por nombre / cédula en recepción",
                         "torniquete": "Integración con torniquete o puerta magnética"
@@ -329,7 +293,6 @@
                     "complexity_weights": {
                         "qr": 2,
                         "rfid": 3,
-                        "facial": 5,
                         "huella": 4,
                         "torniquete": 5
                     }
@@ -343,12 +306,11 @@
                             "qr",
                             "rfid",
                             "huella",
-                            "facial",
                             "torniquete"
                         ],
                         "field": "access_control_method"
                     },
-                    "placeholder": "Ej. Torniquete ZKTeco TS1000 Pro, lector facial Hikvision, impresora térmica 80mm..."
+                    "placeholder": "Ej. Torniquete ZKTeco TS1000 Pro, lector de huella ZKTeco, impresora térmica 80mm..."
                 },
                 {
                     "key": "hardware_provider",
@@ -363,7 +325,6 @@
                         "in": [
                             "rfid",
                             "huella",
-                            "facial",
                             "torniquete"
                         ],
                         "field": "access_control_method"
@@ -598,13 +559,11 @@
                     "options": {
                         "lista_espera": "Lista de espera automática",
                         "reservas_cupo": "Reserva de clases con cupo máximo",
-                        "check_in_clase": "Control de asistencia por clase desde el móvil del instructor",
-                        "penalizaciones": "Penalización por inasistencia / cancelación tardía"
+                        "check_in_clase": "Control de asistencia por clase desde el móvil del instructor"
                     },
                     "complexity_weights": {
                         "lista_espera": 2,
-                        "reservas_cupo": 2,
-                        "penalizaciones": 2
+                        "reservas_cupo": 2
                     }
                 },
                 {

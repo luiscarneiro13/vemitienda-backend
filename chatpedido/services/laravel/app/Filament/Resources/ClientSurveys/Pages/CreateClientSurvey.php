@@ -6,6 +6,7 @@ use App\Domain\Surveys\Models\ClientSurvey;
 use App\Domain\Surveys\Models\ClientSurveyTemplate;
 use App\Domain\Surveys\Models\ProspectClient;
 use App\Filament\Resources\ClientSurveys\ClientSurveyResource;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 
@@ -25,6 +26,16 @@ class CreateClientSurvey extends CreateRecord
             $raw = $this->form->getRawState();
 
             if (empty($raw['prospect_client_id'])) {
+                if (str_starts_with($property, 'data.answers.')) {
+                    Notification::make()
+                        ->danger()
+                        ->title('Falta seleccionar el Cliente')
+                        ->body('Elige o crea un Cliente Prospecto aquí en el Paso 1 antes de llenar la encuesta.')
+                        ->send();
+
+                    $this->redirect(ClientSurveyResource::getUrl('create'), navigate: true);
+                }
+
                 return;
             }
 
@@ -68,6 +79,18 @@ class CreateClientSurvey extends CreateRecord
 
             $survey = ClientSurvey::create($payload);
             $this->draftSurveyId = $survey->getKey();
+
+            Notification::make()
+                ->success()
+                ->title('Borrador creado — autoguardado activo')
+                ->send();
+
+            $editUrl = ClientSurveyResource::getUrl('edit', ['record' => $survey]);
+            if (filled(request()->query('step'))) {
+                $editUrl .= '?step=' . urlencode((string) request()->query('step'));
+            }
+
+            $this->redirect($editUrl, navigate: true);
         } catch (\Throwable $e) {
             report($e);
         }
