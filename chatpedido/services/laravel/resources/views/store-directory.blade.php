@@ -176,7 +176,14 @@
     </main>
     <footer class="wrap footer">
         <div><strong>Chat<span class="brand-accent">Pedido</span><span class="brand-dot">.</span></strong> · Pedidos directos a tu WhatsApp sin fricción.</div>
-        <div>¿Administras un negocio? <a href="{{ route('filament.admin.auth.login') }}">Entra a tu panel ↗</a></div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+            <a href="{{ route('manual.usuario') }}">Manual de usuario</a>
+            <a href="{{ route('legal.privacidad') }}">Privacidad</a>
+            <a href="{{ route('legal.terminos') }}">Términos</a>
+            <a href="{{ route('legal.eliminar') }}">Eliminar cuenta</a>
+            <span>·</span>
+            <span>¿Administras un negocio? <a href="{{ route('filament.admin.auth.login') }}">Entra a tu panel ↗</a></span>
+        </div>
     </footer>
 </body>
 </html>
