@@ -44,6 +44,10 @@ class EditClientSurvey extends EditRecord
                 $payload['status'] = (string) $raw['status'];
             }
 
+            if (array_key_exists('public_enabled', $raw)) {
+                $payload['public_enabled'] = (bool) $raw['public_enabled'];
+            }
+
             if (array_key_exists('internal_notes', $raw)) {
                 $payload['internal_notes'] = $raw['internal_notes'];
             }
@@ -64,6 +68,19 @@ class EditClientSurvey extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('share_link')
+                ->label('Enlace Cliente')
+                ->icon(Heroicon::OutlinedLink)
+                ->color('primary')
+                ->modalHeading(fn (ClientSurvey $record): string => 'Compartir encuesta — ' . $record->title)
+                ->modalWidth('lg')
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Cerrar')
+                ->modalContent(fn (ClientSurvey $record) => view('surveys.share-link-modal', [
+                    'survey' => $record,
+                    'publicUrl' => $record->getPublicUrl(),
+                    'whatsappUrl' => $record->getWhatsappShareUrl(),
+                ])),
             Action::make('generate_quote')
                 ->label('Generar Cotización')
                 ->icon(Heroicon::OutlinedCalculator)

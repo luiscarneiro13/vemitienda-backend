@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class ClientSurvey extends Model
 {
@@ -23,6 +24,8 @@ class ClientSurvey extends Model
     ];
 
     protected $fillable = [
+        'public_token',
+        'public_enabled',
         'template_id',
         'prospect_client_id',
         'created_by',
@@ -32,18 +35,31 @@ class ClientSurvey extends Model
         'answers',
         'internal_notes',
         'completed_at',
+        'submitted_at',
     ];
 
     protected function casts(): array
     {
         return [
             'answers' => 'array',
+            'public_enabled' => 'boolean',
             'completed_at' => 'datetime',
+            'submitted_at' => 'datetime',
         ];
     }
 
     protected static function booted(): void
     {
+        static::creating(function (ClientSurvey $survey): void {
+            if (empty($survey->public_token)) {
+                $survey->public_token = Str::random(40);
+            }
+
+            if ($survey->public_enabled === null) {
+                $survey->public_enabled = true;
+            }
+        });
+
         static::saving(function (ClientSurvey $survey): void {
             if (empty($survey->created_by) && auth()->check()) {
                 $survey->created_by = auth()->id();
@@ -83,5 +99,23 @@ class ClientSurvey extends Model
     public function quotes(): HasMany
     {
         return $this->hasMany(ClientQuote::class, 'client_survey_id');
+    }
+
+    public function getPublicUrl(): string
+    {
+        return route('public.client-surveys.show', ['token' => $this->public_token]);
+    }
+
+    public function getWhatsappShareUrl(): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) ($this->prospectClient?->phone ?? '')) ?? '';
+        $clientName = $this->prospectClient?->contact_name ?: $this->prospectClient?->name;
+        $greeting = $clientName ? "Hola {$clientName}," : 'Hola,';
+
+        $message = "{$greeting} te comparto el enlace para completar el cuestionario de requerimientos ({$this->title}). Puedes llenarlo a tu ritmo y tu progreso se guarda automáticamente: {$this->getPublicUrl()}";
+
+        $baseUrl = $digits !== '' ? "https://wa.me/{$digits}" : 'https://wa.me/';
+
+        return $baseUrl . '?text=' . rawurlencode($message);
     }
 }

@@ -80,6 +80,20 @@ class ClientSurveysTable
                     ]),
             ])
             ->recordActions([
+                Action::make('share_link')
+                    ->iconButton()
+                    ->tooltip('Compartir enlace al cliente')
+                    ->icon(Heroicon::OutlinedLink)
+                    ->color('primary')
+                    ->modalHeading(fn (ClientSurvey $record): string => 'Compartir encuesta — ' . $record->title)
+                    ->modalWidth('lg')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Cerrar')
+                    ->modalContent(fn (ClientSurvey $record) => view('surveys.share-link-modal', [
+                        'survey' => $record,
+                        'publicUrl' => $record->getPublicUrl(),
+                        'whatsappUrl' => $record->getWhatsappShareUrl(),
+                    ])),
                 Action::make('generate_quote')
                     ->iconButton()
                     ->tooltip('Generar Cotización / Informe Técnico')

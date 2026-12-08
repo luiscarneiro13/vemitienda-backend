@@ -6,6 +6,7 @@ use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicCatalog\PublicCatalogController;
 use App\Http\Controllers\PublicCatalog\StoreDirectoryController;
+use App\Http\Controllers\PublicClientSurveyController;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,15 @@ Route::view('/manual-usuario', 'manual-usuario')->name('manual.usuario');
 Route::view('/privacidad', 'legal.privacidad')->name('legal.privacidad');
 Route::view('/terminos', 'legal.terminos')->name('legal.terminos');
 Route::view('/eliminar-cuenta', 'legal.eliminar')->name('legal.eliminar');
+
+Route::get('/encuesta/{token}', [PublicClientSurveyController::class, 'show'])
+    ->name('public.client-surveys.show');
+Route::patch('/encuesta/{token}/autosave', [PublicClientSurveyController::class, 'autosave'])
+    ->middleware('throttle:60,1')
+    ->name('public.client-surveys.autosave');
+Route::post('/encuesta/{token}/submit', [PublicClientSurveyController::class, 'submit'])
+    ->middleware('throttle:10,1')
+    ->name('public.client-surveys.submit');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

@@ -9,6 +9,7 @@ use App\Domain\Surveys\Services\SurveySchemaBuilder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -123,6 +124,11 @@ class ClientSurveyForm
                                             ->required()
                                             ->live()
                                             ->columnSpanFull(),
+
+                                        Toggle::make('public_enabled')
+                                            ->label('Enlace público activo')
+                                            ->default(true)
+                                            ->live(),
                                     ]),
                             ]),
 
