@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\CityController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductOptionController;
 use App\Http\Controllers\Api\V1\ProductOptionGroupController;
+use App\Http\Controllers\Api\V1\PublicStoreController;
 use App\Http\Controllers\Api\V1\StoreController;
 use App\Http\Controllers\Api\V1\StoreMetricsController;
 use App\Http\Controllers\Api\V1\TeamController;
@@ -33,6 +34,12 @@ Route::prefix('v1')->group(function () {
     // Autenticación pública
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:10,1');
+    Route::post('/auth/register', [AuthController::class, 'register'])
+        ->middleware('throttle:10,1');
+
+    // Directorio público de tiendas (sin autenticación)
+    Route::get('/public/stores', [PublicStoreController::class, 'index'])
+        ->middleware('throttle:60,1');
 
     // Rutas protegidas con Sanctum
     Route::middleware('auth:sanctum')->group(function () {

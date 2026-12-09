@@ -40,6 +40,7 @@
             <div class="nav-links">
                 <a href="#tiendas">Explorar tiendas</a>
                 <a href="#como-funciona">Cómo funciona</a>
+                <a href="{{ route('register') }}">Registrarse</a>
                 <a class="login" href="{{ route('filament.admin.auth.login') }}">Iniciar sesión <span aria-hidden="true">↗</span></a>
             </div>
         </nav>

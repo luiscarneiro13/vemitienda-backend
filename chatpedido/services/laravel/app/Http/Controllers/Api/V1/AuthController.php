@@ -11,16 +11,71 @@ use App\Http\Resources\V1\CompanyResource;
 use App\Http\Resources\V1\StoreResource;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
+use App\Services\AccountRegistrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    /**
+     * Registrar una nueva cuenta (usuario normal o tienda pendiente de aprobación manual).
+     */
+    public function register(Request $request, AccountRegistrationService $registrationService): JsonResponse
+    {
+        $validated = $request->validate([
+            'account_type' => ['nullable', 'string', 'in:user,store'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'device_name' => ['nullable', 'string', 'max:255'],
+            'store_name' => ['required_if:account_type,store', 'nullable', 'string', 'max:150'],
+            'whatsapp_number' => ['required_if:account_type,store', 'nullable', 'string', 'max:30'],
+            'store_category' => ['nullable', 'string', 'max:100'],
+            'store_description' => ['nullable', 'string', 'max:500'],
+        ], [
+            'store_name.required_if' => 'El nombre de la tienda es obligatorio.',
+            'whatsapp_number.required_if' => 'El número de WhatsApp de la tienda es obligatorio.',
+        ]);
+
+        $result = $registrationService->register($validated);
+        $user = $result['user'];
+
+        if ($result['requires_approval']) {
+            return response()->json([
+                'message' => $result['message'],
+                'account_type' => 'store',
+                'requires_approval' => true,
+                'approval_status' => 'pending',
+                'user' => new UserResource($user),
+                'store' => [
+                    'id' => $result['company']?->id,
+                    'name' => $result['company']?->name,
+                    'slug' => $result['company']?->slug,
+                    'status' => $result['company']?->status,
+                ],
+            ], 201);
+        }
+
+        $deviceName = $validated['device_name'] ?? 'Mobile App';
+        $token = $user->createToken($deviceName);
+
+        return response()->json([
+            'message' => $result['message'],
+            'account_type' => 'user',
+            'requires_approval' => false,
+            'token_type' => 'Bearer',
+            'access_token' => $token->plainTextToken,
+            'user' => new UserResource($user),
+            'roles' => $user->roles->pluck('name'),
+        ], 201);
+    }
+
     /**
      * Iniciar sesión en la API y obtener Bearer token.
      */
@@ -66,8 +121,12 @@ class AuthController extends Controller
             $userCompanies = $user->companies()->where('companies.is_active', true)->get();
 
             if ($userCompanies->isEmpty()) {
+                $hasPendingStore = $user->companies()->where('companies.status', 'pending')->exists();
+
                 return response()->json([
-                    'message' => 'Tu usuario no tiene ninguna tienda activa asignada.',
+                    'message' => $hasPendingStore
+                        ? 'Tu tienda está pendiente de verificación y aprobación manual. Te enviaremos un correo electrónico cuando tu cuenta esté activa.'
+                        : 'Tu usuario no tiene ninguna tienda activa asignada.',
                 ], 403);
             }
 
