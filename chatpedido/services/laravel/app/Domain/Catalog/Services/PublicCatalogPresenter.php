@@ -12,6 +12,7 @@ use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductOption;
 use App\Domain\Catalog\Models\ProductOptionGroup;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 
 class PublicCatalogPresenter
 {
@@ -72,8 +73,10 @@ class PublicCatalogPresenter
 
         return [
             'store' => [
+                'slug' => $company->slug,
                 'name' => $company->name,
                 'logo_url' => $company->logoUrl(),
+                'og_image_url' => $this->resolveOgImageUrl($company),
                 'initials' => $company->initials(),
                 'currency' => $company->currency ?: 'USD',
                 'tax_id' => $company->tax_id,
@@ -110,6 +113,28 @@ class PublicCatalogPresenter
                 'products' => $category->products->map(fn (Product $product): array => $this->formatProduct($product))->values()->all(),
             ])->all(),
         ];
+    }
+
+    private function resolveOgImageUrl(Company $company): ?string
+    {
+        if (blank($company->logo)) {
+            return null;
+        }
+
+        if (filter_var($company->logo, FILTER_VALIDATE_URL)) {
+            return parse_url($company->logo, PHP_URL_SCHEME) === 'https' ? $company->logo : null;
+        }
+
+        $disk = Storage::disk('public');
+
+        if ($disk->exists($company->logo)) {
+            return route('public.catalog.og_logo', [
+                'companySlug' => $company->slug,
+                'v' => substr(md5($company->logo.'|'.$disk->lastModified($company->logo)), 0, 8),
+            ]);
+        }
+
+        return $company->logoUrl();
     }
 
     private function resolveSettings(Company $company): array

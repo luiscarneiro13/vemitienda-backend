@@ -13,6 +13,11 @@
     $storeLogoUrl = $rawStoreLogo
         ? (preg_match('#^https?://#i', $rawStoreLogo) ? $rawStoreLogo : url($rawStoreLogo))
         : null;
+    $rawOgImage = $store['og_image_url'] ?? null;
+    $ogImageUrl = $rawOgImage
+        ? (preg_match('#^https?://#i', $rawOgImage) ? $rawOgImage : url($rawOgImage))
+        : $storeLogoUrl;
+    $isGeneratedOgLogo = $ogImageUrl !== null && str_contains($ogImageUrl, 'og-logo.jpg');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -30,11 +35,18 @@
             <meta name="twitter:card" content="summary">
             <meta name="twitter:title" content="{{ $metaTitle }}">
             <meta name="twitter:description" content="{{ $metaDescription }}">
-            @if ($storeLogoUrl)
-                <meta property="og:image" content="{{ $storeLogoUrl }}">
-                <meta property="og:image:secure_url" content="{{ $storeLogoUrl }}">
+            @if ($ogImageUrl)
+                <meta property="og:image" content="{{ $ogImageUrl }}">
+                <meta property="og:image:secure_url" content="{{ $ogImageUrl }}">
+                @if ($isGeneratedOgLogo)
+                    <meta property="og:image:type" content="image/jpeg">
+                    <meta property="og:image:width" content="512">
+                    <meta property="og:image:height" content="512">
+                @endif
                 <meta property="og:image:alt" content="{{ $metaTitle }}">
-                <meta name="twitter:image" content="{{ $storeLogoUrl }}">
+                <meta name="twitter:image" content="{{ $ogImageUrl }}">
+            @endif
+            @if ($storeLogoUrl)
                 <link rel="icon" href="{{ $storeLogoUrl }}">
                 <link rel="apple-touch-icon" href="{{ $storeLogoUrl }}">
             @else

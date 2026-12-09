@@ -66,6 +66,10 @@ Route::prefix('c')->name('public.catalog.')->middleware('throttle:public-catalog
         ->whereUuid('branchUuid')
         ->name('show');
 
+    Route::get('{companySlug}/og-logo.jpg', [PublicCatalogController::class, 'ogLogo'])
+        ->where('companySlug', '[a-z0-9\-]+')
+        ->name('og_logo');
+
     // Cualquier otra forma (sin UUID, UUID inválido, segmentos extra) => error
     Route::get('{any?}', [PublicCatalogController::class, 'invalid'])
         ->where('any', '.*')

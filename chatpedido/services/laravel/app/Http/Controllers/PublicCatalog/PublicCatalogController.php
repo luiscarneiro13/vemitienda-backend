@@ -10,9 +10,12 @@ use App\Domain\Catalog\Services\PublicCatalogCache;
 use App\Domain\Catalog\Services\PublicCatalogPresenter;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PublicCatalogController extends Controller
 {
@@ -122,6 +125,103 @@ class PublicCatalogController extends Controller
         ]);
 
         return response()->json(['status' => 'ok']);
+    }
+
+    public function ogLogo(string $companySlug): BinaryFileResponse|RedirectResponse
+    {
+        $company = Company::query()
+            ->where('slug', $companySlug)
+            ->where('is_active', true)
+            ->where('status', 'active')
+            ->first();
+
+        if (! $company || blank($company->logo)) {
+            abort(404);
+        }
+
+        if (filter_var($company->logo, FILTER_VALIDATE_URL)) {
+            if (parse_url($company->logo, PHP_URL_SCHEME) === 'https') {
+                return redirect()->away($company->logo);
+            }
+
+            abort(404);
+        }
+
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($company->logo)) {
+            abort(404);
+        }
+
+        $hash = substr(md5($company->logo.'|'.$disk->lastModified($company->logo)), 0, 12);
+        $cachePath = "og-logos/{$company->slug}-{$hash}.jpg";
+
+        if (! $disk->exists($cachePath)) {
+            $bytes = $disk->get($company->logo);
+            if ($bytes === null || $bytes === '') {
+                abort(404);
+            }
+
+            $src = @imagecreatefromstring($bytes);
+            if ($src === false) {
+                abort(404);
+            }
+
+            $srcW = imagesx($src);
+            $srcH = imagesy($src);
+            if ($srcW <= 0 || $srcH <= 0) {
+                imagedestroy($src);
+                abort(404);
+            }
+
+            $size = 512;
+            $dst = imagecreatetruecolor($size, $size);
+            imagealphablending($dst, true);
+            $white = imagecolorallocate($dst, 255, 255, 255);
+            imagefilledrectangle($dst, 0, 0, $size, $size, $white);
+
+            $ratio = $srcW / $srcH;
+
+            if ($ratio >= 0.95 && $ratio <= 1.05) {
+                $cropSide = min($srcW, $srcH);
+                $srcX = (int) floor(($srcW - $cropSide) / 2);
+                $srcY = (int) floor(($srcH - $cropSide) / 2);
+                imagecopyresampled($dst, $src, 0, 0, $srcX, $srcY, $size, $size, $cropSide, $cropSide);
+            } else {
+                $padding = 24;
+                $maxDim = $size - ($padding * 2);
+                $scale = min($maxDim / $srcW, $maxDim / $srcH);
+                $dstW = max(1, (int) round($srcW * $scale));
+                $dstH = max(1, (int) round($srcH * $scale));
+                $dstX = (int) floor(($size - $dstW) / 2);
+                $dstY = (int) floor(($size - $dstH) / 2);
+                imagecopyresampled($dst, $src, $dstX, $dstY, 0, 0, $dstW, $dstH, $srcW, $srcH);
+            }
+
+            ob_start();
+            imagejpeg($dst, null, 82);
+            $jpg = (string) ob_get_clean();
+
+            if (strlen($jpg) > 250_000) {
+                ob_start();
+                imagejpeg($dst, null, 68);
+                $jpg = (string) ob_get_clean();
+            }
+
+            imagedestroy($src);
+            imagedestroy($dst);
+
+            if ($jpg === '') {
+                abort(500);
+            }
+
+            $disk->put($cachePath, $jpg);
+        }
+
+        return response()->file($disk->path($cachePath), [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
     }
 
     public function invalid(): Response
