@@ -116,16 +116,46 @@ class CompanyForm
                     ->schema([
                         TextInput::make('whatsapp_number')
                             ->label('WhatsApp para pedidos')
-                            ->helperText('Los pedidos armados por tus clientes en la web se enviarán a este número. Incluye código de país (ej: 584141234567).')
+                            ->prefix('+58')
+                            ->placeholder('4141234567')
+                            ->helperText('Los pedidos armados por tus clientes en la web se enviarán a este número. Ejemplo: 4141234567 (sin el 0 inicial).')
                             ->tel()
+                            ->maxLength(15)
+                            ->formatStateUsing(function ($state): ?string {
+                                if (blank($state)) {
+                                    return null;
+                                }
+                                $digits = preg_replace('/\D+/', '', (string) $state);
+                                if (str_starts_with($digits, '58') && strlen($digits) > 10) {
+                                    $digits = substr($digits, 2);
+                                }
+
+                                return ltrim($digits, '0');
+                            })
+                            ->dehydrateStateUsing(function ($state): ?string {
+                                if (blank($state)) {
+                                    return null;
+                                }
+                                $digits = preg_replace('/\D+/', '', (string) $state);
+                                if (str_starts_with($digits, '58') && strlen($digits) > 10) {
+                                    $digits = substr($digits, 2);
+                                }
+                                $digits = ltrim($digits, '0');
+
+                                return $digits !== '' ? '58' . $digits : null;
+                            })
                             ->regex('/^\+?[\d\s\-()]+$/')
                             ->rule(fn () => function (string $attribute, $value, \Closure $fail): void {
                                 if (blank($value)) {
                                     return;
                                 }
                                 $digits = preg_replace('/\D+/', '', (string) $value);
-                                if (strlen($digits) < 10 || strlen($digits) > 15) {
-                                    $fail('El WhatsApp debe tener entre 10 y 15 dígitos, incluyendo el código de país.');
+                                if (str_starts_with($digits, '58') && strlen($digits) > 10) {
+                                    $digits = substr($digits, 2);
+                                }
+                                $digits = ltrim($digits, '0');
+                                if (strlen($digits) !== 10) {
+                                    $fail('Ingresa un número válido de 10 dígitos sin el 0 inicial (ej: 4141234567).');
                                 }
                             }),
                         Select::make('city_id')

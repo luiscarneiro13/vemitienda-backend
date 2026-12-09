@@ -90,7 +90,7 @@ class DonatellosPizzaSeeder extends Seeder
             'city' => 'El Tigre',
             'city_id' => $city->id,
             'address' => 'El Tigre, Estado Anzoátegui',
-            'whatsapp_number' => '584248285017',
+            'whatsapp_number' => '584248807465',
             'is_main' => true,
             'status' => 'active',
             'timezone' => 'America/Caracas',
@@ -137,28 +137,28 @@ class DonatellosPizzaSeeder extends Seeder
                 'name' => "Donatello's",
                 'description' => 'Salsa, queso mozzarella, cebolla, aceitunas y salchichón',
                 'prices' => [10.00, 14.00, 19.00],
-                'image' => 'especialidad-donatellos.png',
+                'image' => 'especialidad-donatellos.webp',
                 'removals' => ['Sin cebolla', 'Sin aceitunas', 'Sin salchichón'],
             ],
             [
                 'name' => 'Michelangelo',
                 'description' => 'Salsa, queso mozzarella, tomate, cebolla, jamón, pepperoni, pimentón y maíz',
                 'prices' => [10.00, 14.00, 19.00],
-                'image' => 'especialidad-michelangelo.png',
+                'image' => 'especialidad-michelangelo.webp',
                 'removals' => ['Sin tomate', 'Sin cebolla', 'Sin jamón', 'Sin pepperoni', 'Sin pimentón', 'Sin maíz'],
             ],
             [
                 'name' => 'Raphael',
                 'description' => 'Salsa, queso mozzarella, jamón, pollo crispy, chorizo, pimentón y maíz',
                 'prices' => [10.00, 14.00, 19.00],
-                'image' => 'especialidad-raphael.png',
+                'image' => 'especialidad-raphael.webp',
                 'removals' => ['Sin jamón', 'Sin pollo crispy', 'Sin chorizo', 'Sin pimentón', 'Sin maíz'],
             ],
             [
                 'name' => 'Leonardo',
                 'description' => 'Salsa, queso mozzarella, jamón, tocineta, chorizo, pepperoni y maíz',
                 'prices' => [10.00, 14.00, 19.00],
-                'image' => 'especialidad-leonardo.png',
+                'image' => 'especialidad-leonardo.webp',
                 'removals' => ['Sin jamón', 'Sin tocineta', 'Sin chorizo', 'Sin pepperoni', 'Sin maíz'],
             ],
         ];
@@ -183,70 +183,70 @@ class DonatellosPizzaSeeder extends Seeder
                 'name' => 'Margarita',
                 'description' => 'Salsa, queso mozzarella',
                 'prices' => [5.00, 7.00, 10.00],
-                'image' => 'producto-pizza-margarita.png',
+                'image' => 'pizza-margarita.webp',
                 'removals' => ['Sin salsa'],
             ],
             [
                 'name' => 'Tradicional',
                 'description' => 'Salsa, queso mozzarella, jamón y maíz',
                 'prices' => [6.00, 10.00, 13.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-tradicional.webp',
                 'removals' => ['Sin jamón', 'Sin maíz'],
             ],
             [
                 'name' => 'Vegetariana',
                 'description' => 'Salsa, queso mozzarella, pimentón, aceitunas negras, champiñones, tomate y cebolla',
                 'prices' => [7.00, 10.00, 14.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-vegetariana.webp',
                 'removals' => ['Sin pimentón', 'Sin aceitunas negras', 'Sin champiñones', 'Sin tomate', 'Sin cebolla'],
             ],
             [
                 'name' => 'Hawaiana',
                 'description' => 'Salsa, queso mozzarella, jamón y piña',
                 'prices' => [6.00, 9.00, 11.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-hawaiana.webp',
                 'removals' => ['Sin jamón', 'Sin piña'],
             ],
             [
                 'name' => 'Pepperoni',
                 'description' => 'Salsa, queso mozzarella, pepperoni',
                 'prices' => [7.00, 10.00, 13.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-pepperoni.webp',
                 'removals' => ['Sin pepperoni'],
             ],
             [
                 'name' => 'Tocineta',
                 'description' => 'Salsa, queso mozzarella, jamón, tocineta',
                 'prices' => [7.00, 10.00, 15.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-tocineta.webp',
                 'removals' => ['Sin jamón', 'Sin tocineta'],
             ],
             [
                 'name' => 'Primavera',
                 'description' => 'Salsa, queso mozzarella, tocineta, pimentón, maíz',
                 'prices' => [7.00, 10.00, 15.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-primavera.webp',
                 'removals' => ['Sin tocineta', 'Sin pimentón', 'Sin maíz'],
             ],
             [
                 'name' => '4 Estaciones',
                 'description' => '1/4 Margarita, 1/4 Hawaiana, 1/4 Pepperoni, 1/4 Tocineta',
                 'prices' => [7.00, 10.00, 14.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-4-estaciones.webp',
                 'removals' => ['Sin piña', 'Sin jamón', 'Sin pepperoni', 'Sin tocineta'],
             ],
             [
                 'name' => 'Carnívora',
                 'description' => 'Salsa, queso mozzarella, tocineta, jamón, chorizo',
                 'prices' => [8.00, 12.00, 16.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-carnivora.webp',
                 'removals' => ['Sin tocineta', 'Sin jamón', 'Sin chorizo'],
             ],
             [
                 'name' => 'Llanera',
                 'description' => 'Salsa, queso mozzarella, carne o pollo desmechado, tocineta, pimentón',
                 'prices' => [8.00, 12.00, 15.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-llanera.webp',
                 'removals' => ['Sin tocineta', 'Sin pimentón'],
                 'protein_choice' => true,
             ],
@@ -254,14 +254,14 @@ class DonatellosPizzaSeeder extends Seeder
                 'name' => '4 Quesos',
                 'description' => 'Salsa, queso mozzarella, queso telita, queso cheddar, queso parmesano',
                 'prices' => [7.00, 11.00, 14.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-4-quesos.webp',
                 'removals' => ['Sin queso telita', 'Sin queso cheddar', 'Sin queso parmesano'],
             ],
             [
                 'name' => 'Pollo Crispy',
                 'description' => 'Salsa, queso mozzarella, jamón, pollo crispy',
                 'prices' => [7.00, 10.00, 17.00],
-                'image' => 'producto-pizza-especial.png',
+                'image' => 'pizza-pollo-crispy.webp',
                 'removals' => ['Sin jamón', 'Sin pollo crispy'],
             ],
         ];
@@ -293,19 +293,19 @@ class DonatellosPizzaSeeder extends Seeder
             description: 'Salsa bechamel, boloñesa, jamón, queso mozzarella y queso parmesano',
             price: 8.00,
             sortOrder: 1,
-            imageFile: 'producto-pasticho.png',
+            imageFile: 'pasticho.webp',
             isFeatured: false,
         );
 
         $frappes = [
-            ['Batido Frappé de Durazno', 'Batido frappé natural sabor durazno'],
-            ['Batido Frappé de Mora', 'Batido frappé natural sabor mora'],
-            ['Batido Frappé de Fresa', 'Batido frappé natural sabor fresa'],
-            ['Batido Frappé de Piña', 'Batido frappé natural sabor piña'],
-            ['Batido Frappé de Guanábana', 'Batido frappé natural sabor guanábana'],
+            ['Batido Frappé de Durazno', 'Batido frappé natural sabor durazno', 'frappe-durazno.webp'],
+            ['Batido Frappé de Mora', 'Batido frappé natural sabor mora', 'frappe-mora.webp'],
+            ['Batido Frappé de Fresa', 'Batido frappé natural sabor fresa', 'frappe-fresa.webp'],
+            ['Batido Frappé de Piña', 'Batido frappé natural sabor piña', 'frappe-pina.webp'],
+            ['Batido Frappé de Guanábana', 'Batido frappé natural sabor guanábana', 'frappe-guanabana.webp'],
         ];
 
-        foreach ($frappes as $index => [$name, $description]) {
+        foreach ($frappes as $index => [$name, $description, $imageFile]) {
             $this->createProduct(
                 catalog: $catalog,
                 category: $frappeCategory,
@@ -313,19 +313,19 @@ class DonatellosPizzaSeeder extends Seeder
                 description: $description,
                 price: 2.50,
                 sortOrder: $index + 1,
-                imageFile: null,
+                imageFile: $imageFile,
                 isFeatured: false,
             );
         }
 
         $drinks = [
-            ['Refresco 1 Litro', 'Botella 1 L', 2.00],
-            ['Refresco 1.5 Litros', 'Botella 1.5 L', 3.00],
-            ['Refresco 2 Litros', 'Botella 2 L', 4.00],
-            ['Agua', 'Botella individual', 1.50],
+            ['Refresco 1 Litro', 'Botella 1 L', 2.00, 'refresco-1l.webp'],
+            ['Refresco 1.5 Litros', 'Botella 1.5 L', 3.00, 'refresco-1-5l.webp'],
+            ['Refresco 2 Litros', 'Botella 2 L', 4.00, 'refresco-2l.webp'],
+            ['Agua', 'Botella individual', 1.50, 'agua-mineral.webp'],
         ];
 
-        foreach ($drinks as $index => [$name, $description, $price]) {
+        foreach ($drinks as $index => [$name, $description, $price, $imageFile]) {
             $this->createProduct(
                 catalog: $catalog,
                 category: $drinksCategory,
@@ -333,7 +333,7 @@ class DonatellosPizzaSeeder extends Seeder
                 description: $description,
                 price: $price,
                 sortOrder: $index + 1,
-                imageFile: 'producto-bebidas.png',
+                imageFile: $imageFile,
                 isFeatured: false,
             );
         }
