@@ -675,4 +675,6 @@
             <x-infinite-scroll :has-more="$hasMore" />
         @endif
     </div>
+
+    <x-filament-actions::modals />
 </x-filament-panels::page>

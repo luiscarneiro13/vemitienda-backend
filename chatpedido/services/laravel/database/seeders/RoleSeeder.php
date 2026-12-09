@@ -30,6 +30,7 @@ class RoleSeeder extends Seeder
             'ViewAny:Catalog', 'View:Catalog', 'Update:Catalog',
             'ViewAny:CatalogCategory', 'View:CatalogCategory', 'Create:CatalogCategory', 'Update:CatalogCategory', 'Delete:CatalogCategory', 'DeleteAny:CatalogCategory', 'Reorder:CatalogCategory',
             'ViewAny:Product', 'View:Product', 'Create:Product', 'Update:Product', 'Delete:Product', 'DeleteAny:Product', 'Reorder:Product',
+            'ViewAny:PaymentMethod', 'View:PaymentMethod', 'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod', 'DeleteAny:PaymentMethod', 'Reorder:PaymentMethod',
         ],
         'store_admin' => [
             'ViewAny:Company', 'View:Company', 'Update:Company',
@@ -38,6 +39,7 @@ class RoleSeeder extends Seeder
             'ViewAny:Catalog', 'View:Catalog', 'Update:Catalog',
             'ViewAny:CatalogCategory', 'View:CatalogCategory', 'Create:CatalogCategory', 'Update:CatalogCategory', 'Delete:CatalogCategory', 'DeleteAny:CatalogCategory', 'Reorder:CatalogCategory',
             'ViewAny:Product', 'View:Product', 'Create:Product', 'Update:Product', 'Delete:Product', 'DeleteAny:Product', 'Reorder:Product',
+            'ViewAny:PaymentMethod', 'View:PaymentMethod', 'Create:PaymentMethod', 'Update:PaymentMethod', 'Delete:PaymentMethod', 'DeleteAny:PaymentMethod', 'Reorder:PaymentMethod',
         ],
         'user' => [],
     ];
