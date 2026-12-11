@@ -95,13 +95,13 @@ class EditClientSurvey extends EditRecord
                         ->prefix('$')
                         ->step(0.5)
                         ->minValue(0)
-                        ->default(10.00)
+                        ->default(20.00)
                         ->required(),
                 ])
                 ->action(function (ClientSurvey $record, array $data) {
                     $quote = SurveyQuoteCalculator::createQuoteFromSurvey(
                         $record,
-                        (float) ($data['hourly_rate'] ?? 10.0)
+                        (float) ($data['hourly_rate'] ?? 20.0)
                     );
 
                     Notification::make()

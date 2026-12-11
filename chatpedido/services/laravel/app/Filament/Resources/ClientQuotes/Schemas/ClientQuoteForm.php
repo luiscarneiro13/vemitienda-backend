@@ -65,7 +65,7 @@ class ClientQuoteForm
                                 $set('prospect_client_id', $survey->prospect_client_id);
 
                                 if (blank($get('phases'))) {
-                                    $rate = (float) ($get('hourly_rate') ?: 10.0);
+                                    $rate = (float) ($get('hourly_rate') ?: 20.0);
                                     $calc = SurveyQuoteCalculator::calculate($survey, $rate);
                                     $set('title', $calc['title']);
                                     $set('commercial_model', $calc['commercial_model']);
@@ -120,7 +120,7 @@ class ClientQuoteForm
                                     ->prefix('$')
                                     ->step(0.5)
                                     ->minValue(0)
-                                    ->default(10.00)
+                                    ->default(20.00)
                                     ->required()
                                     ->live(debounce: 400),
 
@@ -241,7 +241,7 @@ class ClientQuoteForm
                                     }
                                 }
 
-                                $rate = max(0.0, (float) ($get('hourly_rate') ?: 10.0));
+                                $rate = max(0.0, (float) ($get('hourly_rate') ?: 20.0));
                                 $amount = number_format(round($hours * $rate, 2), 2);
                                 $hoursFmt = number_format($hours, 1);
                                 $prefix = $included ? '' : '[EXCLUIDA] ';

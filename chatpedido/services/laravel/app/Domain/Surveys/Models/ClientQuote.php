@@ -183,7 +183,7 @@ class ClientQuote extends Model
     {
         $totals = static::calculateTotalsFromState(
             is_array($this->phases) ? $this->phases : [],
-            (float) ($this->hourly_rate ?? 10.0),
+            (float) ($this->hourly_rate ?? 20.0),
             (float) ($this->discount_pct ?? 0.0)
         );
 

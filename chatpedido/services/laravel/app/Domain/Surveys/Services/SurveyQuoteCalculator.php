@@ -26,7 +26,7 @@ class SurveyQuoteCalculator
      *     payment_terms: string
      * }
      */
-    public static function calculate(ClientSurvey $survey, float $hourlyRate = 10.0): array
+    public static function calculate(ClientSurvey $survey, float $hourlyRate = 20.0): array
     {
         $answers = is_array($survey->answers) ? $survey->answers : [];
 
@@ -45,6 +45,26 @@ class SurveyQuoteCalculator
         $autoReminders = self::asArray($answers['auto_reminders'] ?? []);
         $platforms = self::asArray($answers['platforms_required'] ?? []);
         $mobileAppFeatures = self::asArray($answers['mobile_app_features'] ?? []);
+
+        $primaryGoal = mb_strtolower((string) ($answers['primary_goal'] ?? ''), 'UTF-8');
+        $posProducts = array_map(
+            static fn (string $value): string => mb_strtolower($value, 'UTF-8'),
+            self::asArray($answers['pos_products'] ?? [])
+        );
+        $additionalUnitsRaw = $answers['additional_business_units'] ?? [];
+        $additionalUnitsText = is_array($additionalUnitsRaw)
+            ? mb_strtolower(implode(' ', self::asArray($additionalUnitsRaw)), 'UTF-8')
+            : mb_strtolower((string) $additionalUnitsRaw, 'UTF-8');
+
+        $hasRestaurantUnit = self::containsAny($primaryGoal, ['restaurante', 'cocina', 'comanda'])
+            || self::containsAny($additionalUnitsText, ['restaurante', 'cocina', 'comanda']);
+        $hasRetailUnit = in_array('ropa', $posProducts, true)
+            || self::containsAny($primaryGoal, ['tienda de ropa', 'ropa', 'boutique'])
+            || self::containsAny($additionalUnitsText, ['tienda de ropa', 'ropa', 'boutique', 'retail']);
+        $hasOwnerApp = $hasRestaurantUnit
+            || $hasRetailUnit
+            || in_array('owner_app', $platforms, true)
+            || self::containsAny($primaryGoal, ['owner_app', 'tiempo real']);
 
         $membershipFreeze = (string) ($answers['membership_freeze'] ?? 'no');
         $exchangeRateSource = (string) ($answers['exchange_rate_source'] ?? '');
@@ -443,7 +463,7 @@ class SurveyQuoteCalculator
             );
         }
 
-        if ($sellsProducts === 'si') {
+        if ($sellsProducts === 'si' && ! $hasRestaurantUnit && ! $hasRetailUnit) {
             if ($inventoryControl === 'avanzado') {
                 $phase2Items[] = self::item(
                     'Punto de Venta (POS) e inventario',
@@ -457,6 +477,42 @@ class SurveyQuoteCalculator
                     4.0
                 );
             }
+        }
+
+        if ($hasRestaurantUnit) {
+            $phase2Items[] = self::item(
+                'Unidad Restaurante: POS táctil y comandas de cocina/barra',
+                'Punto de venta táctil optimizado para restaurante y cafetería del club, toma rápida de pedidos, cuentas abiertas/mesas y envío en tiempo real de comandas a cocina y barra.',
+                8.0
+            );
+            $phase2Items[] = self::item(
+                'Unidad Restaurante: Recetas / escandallo e inventario avanzado de insumos con vencimientos',
+                'Definición de recetas y escandallos por plato/bebida con descuento automático de insumos al vender, control de lotes, fechas de vencimiento y compras a proveedores.',
+                7.0
+            );
+            $phase2Items[] = self::item(
+                'Unidad Restaurante: Reportes de ventas por turno, platos más vendidos y mermas',
+                'Analítica operativa de restaurante por turno y cajero, ranking de platos y bebidas más vendidos, márgenes de contribución y registro/auditoría de mermas.',
+                4.0
+            );
+        }
+
+        if ($hasRetailUnit) {
+            $phase2Items[] = self::item(
+                'Unidad Tienda de Ropa / Retail: Catálogo con variantes y código de barras/etiquetas',
+                'Gestión de catálogo retail con matriz de variantes (talla, color, modelo), generación e impresión de códigos de barras/etiquetas y cobro ágil en POS con lector.',
+                8.0
+            );
+            $phase2Items[] = self::item(
+                'Unidad Tienda de Ropa / Retail: Compras, costos, márgenes, cambios/devoluciones y conteo físico',
+                'Flujo completo de órdenes de compra a proveedores, cálculo de costos y márgenes de ganancia, gestión de cambios/devoluciones de prendas y toma de inventario físico.',
+                7.0
+            );
+            $phase2Items[] = self::item(
+                'Unidad Tienda de Ropa / Retail: Reportes de rotación de mercancía y stock crítico',
+                'Reportes gerenciales de rotación por SKU, talla y color, detección de mercancía de lento movimiento y alertas automáticas de reposición por stock crítico.',
+                4.0
+            );
         }
 
         // ─────────────────────── FASE 3: APP MÓVIL, OFFLINE Y ESCALA ───────────────────────
@@ -563,6 +619,27 @@ class SurveyQuoteCalculator
             );
         }
 
+        // ─────────────────────── FASE 4: APP EJECUTIVA DEL DUEÑO (TIEMPO REAL) ───────────────────────
+        $phase4Items = [];
+
+        if ($hasOwnerApp) {
+            $phase4Items[] = self::item(
+                'App Ejecutiva del Dueño (React Native iOS + Android): base, push y WebSockets en vivo',
+                'Aplicación móvil nativa multiplataforma (iOS y Android) con autenticación segura para gerencia, notificaciones push (FCM/APNs) y streaming de eventos en vivo mediante Laravel Reverb.',
+                14.0
+            );
+            $phase4Items[] = self::item(
+                'App Ejecutiva: Dashboard consolidado por unidad de negocio (USD/Bs), aforo y alertas de caja',
+                'Tablero ejecutivo en tiempo real segmentado por unidad (Gimnasio, Restaurante, Tienda), ingresos en USD/Bs, contador de aforo en vivo y alertas inmediatas de cierres o descuadres de caja.',
+                8.0
+            );
+            $phase4Items[] = self::item(
+                'App Ejecutiva: Gráficas gerenciales y publicación en tiendas (App Store / Google Play)',
+                'Visualización interactiva de tendencias de ventas, morosidad de socios, top productos/platos y stock crítico, incluyendo compilación y publicación en Apple App Store y Google Play.',
+                10.0
+            );
+        }
+
         // ───────────────────────── ENSAMBLAR FASES ─────────────────────────
         $phases = [];
 
@@ -577,10 +654,15 @@ class SurveyQuoteCalculator
 
         if ($phase2Items !== []) {
             $phase2Hours = self::sumHours($phase2Items);
+            $phase2Description = 'Automatización avanzada de operación: conciliación bancaria, facturación fiscal SENIAT, integración de hardware, clases grupales, entrenadores, WhatsApp y POS.';
+            if ($hasRestaurantUnit || $hasRetailUnit) {
+                $phase2Description .= ' Incluye módulos especializados para unidades de negocio adicionales.';
+            }
+
             $phases[] = [
                 'name' => 'Fase 2: Bancos, Fiscal, Hardware y Clases',
-                'description' => 'Automatización avanzada de operación: conciliación bancaria, facturación fiscal SENIAT, integración de hardware, clases grupales, entrenadores, WhatsApp y POS.',
-                'weeks' => self::estimateWeeks($phase2Hours, 16.7, 0.5, 3.0),
+                'description' => $phase2Description,
+                'weeks' => self::estimateWeeks($phase2Hours, 16.7, 0.5, ($hasRestaurantUnit || $hasRetailUnit) ? 5.0 : 3.0),
                 'included' => true,
                 'items' => $phase2Items,
             ];
@@ -594,6 +676,17 @@ class SurveyQuoteCalculator
                 'weeks' => self::estimateWeeks($phase3Hours, 18.3, 0.5, 3.0),
                 'included' => true,
                 'items' => $phase3Items,
+            ];
+        }
+
+        if ($phase4Items !== []) {
+            $phase4Hours = self::sumHours($phase4Items);
+            $phases[] = [
+                'name' => 'Fase 4: App Ejecutiva del Dueño (Tiempo Real)',
+                'description' => 'Control gerencial en tiempo real desde React Native (iOS/Android) con Laravel Reverb: ventas consolidadas por unidad de negocio, aforo en vivo, alertas de caja y analítica ejecutiva.',
+                'weeks' => self::estimateWeeks($phase4Hours, 16.0, 1.0, 3.0),
+                'included' => true,
+                'items' => $phase4Items,
             ];
         }
 
@@ -616,13 +709,15 @@ class SurveyQuoteCalculator
             ];
         }
 
-        if ($hasNativeApp) {
+        if ($hasNativeApp || $hasOwnerApp) {
             $externalCosts[] = [
                 'concept' => 'Cuentas de desarrollador en tiendas (Apple App Store y Google Play)',
                 'cost' => 'Apple $99/año + Google $25 (pago único)',
                 'notes' => 'Licencias pagadas directamente por el cliente a Apple y Google para mantener la titularidad y publicación bajo su marca.',
             ];
+        }
 
+        if ($hasNativeApp) {
             $externalCosts[] = [
                 'concept' => 'Exclusiones explícitas de la App Móvil',
                 'cost' => 'Fuera de alcance',
@@ -675,7 +770,7 @@ class SurveyQuoteCalculator
         ];
     }
 
-    public static function createQuoteFromSurvey(ClientSurvey $survey, float $hourlyRate = 10.0): ClientQuote
+    public static function createQuoteFromSurvey(ClientSurvey $survey, float $hourlyRate = 20.0): ClientQuote
     {
         $survey->loadMissing('prospectClient');
         $calculated = self::calculate($survey, $hourlyRate);
@@ -828,6 +923,21 @@ class SurveyQuoteCalculator
         }
 
         return round($total, 2);
+    }
+
+    private static function containsAny(string $haystack, array $needles): bool
+    {
+        if ($haystack === '') {
+            return false;
+        }
+
+        foreach ($needles as $needle) {
+            if ($needle !== '' && str_contains($haystack, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function estimateWeeks(float $hours, float $hoursPerWeek, float $minWeeks, float $maxWeeks): float

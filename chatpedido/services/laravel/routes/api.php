@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\CatalogCategoryController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CatalogCustomizationController;
 use App\Http\Controllers\Api\V1\CityController;
+use App\Http\Controllers\Api\V1\PaymentMethodController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProductOptionController;
 use App\Http\Controllers\Api\V1\ProductOptionGroupController;
@@ -36,6 +37,8 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:10,1');
     Route::post('/auth/register', [AuthController::class, 'register'])
         ->middleware('throttle:10,1');
+    Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])
+        ->middleware('throttle:5,1');
 
     // Directorio público de tiendas (sin autenticación)
     Route::get('/public/stores', [PublicStoreController::class, 'index'])
@@ -112,6 +115,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/team/{user}', [TeamController::class, 'show']);
         Route::put('/team/{user}', [TeamController::class, 'update']);
         Route::delete('/team/{user}', [TeamController::class, 'destroy']);
+
+        // Métodos de pago
+        Route::get('/payment-methods', [PaymentMethodController::class, 'index']);
+        Route::post('/payment-methods', [PaymentMethodController::class, 'store']);
+        Route::post('/payment-methods/reorder', [PaymentMethodController::class, 'reorder']);
+        Route::get('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'show']);
+        Route::put('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'update']);
+        Route::patch('/payment-methods/{paymentMethod}/toggle-active', [PaymentMethodController::class, 'toggleActive']);
+        Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy']);
 
         // Rutas legacy de starter
         Route::get('/profile', [ProfileController::class, 'show']);
